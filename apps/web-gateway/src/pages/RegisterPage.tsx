@@ -77,14 +77,14 @@ export const RegisterPage: React.FC = () => {
     <GatewayShell>
       <GatewayAuthCard
         title="Registrasi Mandiri Anggota Karyawan"
-        subtitle="Formulir pendaftaran resmi Koperasi Karyawan PT SAI (KK-SCR-002)"
+        subtitle="Formulir pendaftaran resmi KOPKAR SAI (KK-SCR-002)"
         maxWidthClass="max-w-2xl"
       >
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
               <label className="block text-xs font-semibold text-[#18221D] mb-1.5">
-                NIK Karyawan PT SAI *
+                NIK Anggota KOPKAR SAI *
               </label>
               <input
                 type="text"

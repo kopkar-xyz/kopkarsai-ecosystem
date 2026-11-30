@@ -34,7 +34,7 @@ export const Header: React.FC<HeaderProps> = ({
               </span>
             </div>
             <p className="text-[11px] font-sans font-medium text-[#F3B4C2] leading-tight">
-              Koperasi Digital PT SAI
+              Koperasi Digital KOPKAR SAI
             </p>
           </div>
         </div>

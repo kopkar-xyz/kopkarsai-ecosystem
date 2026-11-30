@@ -59,9 +59,6 @@ export const GatewayPageV2: React.FC = () => {
                 <span className="text-[15px] font-semibold tracking-tight text-[#1A1615]">
                   KOPKAR SAI
                 </span>
-                <span className="text-[10.5px] font-medium px-2 py-0.5 rounded-md bg-white/90 border border-[#EAE3D5] text-[#665E60]">
-                  PT SAI
-                </span>
               </div>
               <p className="text-[11.5px] text-[#665E60]">
                 Portal Gateway Ekosistem Koperasi &amp; Marketplace

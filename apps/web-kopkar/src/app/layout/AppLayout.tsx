@@ -33,7 +33,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
               {pageMeta.kanji}
             </span>
             <span className="mt-3 text-[10px] sm:text-[12px] font-semibold tracking-[0.35em] uppercase text-[#165239]/[0.07]">
-              組合 · KOPKAR PT SAI
+              組合 · KOPKAR SAI
             </span>
           </div>
         </div>

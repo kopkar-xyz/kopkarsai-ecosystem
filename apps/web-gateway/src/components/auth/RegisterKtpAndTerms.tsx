@@ -83,7 +83,7 @@ export const RegisterKtpAndTerms: React.FC<RegisterKtpAndTermsProps> = ({
           className="mt-0.5 rounded border-stone-300 text-[#065C2B] focus:ring-[#065C2B]"
         />
         <span>
-          Saya menyetujui AD/ART Koperasi PT SAI &amp; bersedia diverifikasi Dual-Approval
+          Saya menyetujui AD/ART KOPKAR SAI &amp; bersedia diverifikasi Dual-Approval
           (KK-DEC-001).
         </span>
       </label>

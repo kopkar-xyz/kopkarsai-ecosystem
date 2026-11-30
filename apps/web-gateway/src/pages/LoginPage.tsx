@@ -57,7 +57,7 @@ export const LoginPage: React.FC = () => {
     <GatewayShell>
       <GatewayAuthCard
         title="Login SSO Terpadu"
-        subtitle="Satu identitas NIK untuk Sistem Koperasi & Marketplace PT SAI"
+        subtitle="Satu identitas NIK untuk Sistem Koperasi & Marketplace KOPKAR SAI"
         maxWidthClass="max-w-md"
         centeredHeader
       >

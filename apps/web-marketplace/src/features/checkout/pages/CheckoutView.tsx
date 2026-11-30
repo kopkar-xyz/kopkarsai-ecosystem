@@ -44,7 +44,7 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
     if (currentUser) {
       setCustomerName(currentUser.name);
       setCustomerNik(currentUser.nik);
-      setDepartment(currentUser.department || 'Unit PT SAI');
+      setDepartment(currentUser.department || 'Unit KOPKAR SAI');
       if (currentUser.role !== 'GA') setIsGaPriority(false);
     }
   }, [currentUser]);

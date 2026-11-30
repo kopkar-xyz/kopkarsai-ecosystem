@@ -457,7 +457,7 @@ export const FeatureCardsGrid: React.FC = () => {
                   <h4 className="font-heading font-bold text-xl text-[#0B4A25]">
                     Benefit Eksklusif Anggota
                   </h4>
-                  <p className="text-xs text-[#5C4C43]">Koperasi Karyawan PT SAI</p>
+                  <p className="text-xs text-[#5C4C43]">KOPKAR SAI</p>
                 </div>
               </div>
               <button

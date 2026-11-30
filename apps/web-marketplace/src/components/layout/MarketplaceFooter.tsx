@@ -32,7 +32,7 @@ export const MarketplaceFooter: React.FC<MarketplaceFooterProps> = ({ isDetailOp
               </span>
             </div>
             <p className="text-xs sm:text-[13px] text-[#665E60] leading-relaxed mt-2.5 max-w-sm">
-              Jajanan pasar, roti, dan santapan harian untuk anggota dan karyawan PT SAI.
+              Jajanan pasar, roti, dan santapan harian untuk anggota KOPKAR SAI.
             </p>
           </div>
 

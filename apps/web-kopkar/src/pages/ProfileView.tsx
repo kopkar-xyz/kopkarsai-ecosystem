@@ -22,7 +22,7 @@ export const ProfileView: React.FC = () => {
             nik={currentUser.nik}
             rightMetricLabel="Unit Pabrik"
             rightMetricValue={plantUnit}
-            subtitle={`Kartu Anggota Digital PT SAI (${plantUnit})`}
+            subtitle={`Kartu Anggota Digital KOPKAR SAI (${plantUnit})`}
             activeSavings="Rp 4.800.000"
             creditLimit="Rp 35.000.000"
           />
