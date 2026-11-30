@@ -126,7 +126,7 @@ export const PaymentStepPanel: React.FC<PaymentStepPanelProps> = ({
             </div>
             <div className="flex justify-between items-center text-[#665E60]">
               <span>Atas nama</span>
-              <span className="font-semibold text-xs sm:text-sm text-[#1A1615]">Koperasi Karyawan PT SAI</span>
+              <span className="font-semibold text-xs sm:text-sm text-[#1A1615]">KOPKAR SAI</span>
             </div>
             <div className="flex justify-between items-center text-[#665E60]">
               <span>Nominal pas</span>

@@ -30,7 +30,7 @@ export const DesktopSidebar: React.FC = () => {
               KOPKARSAI
             </div>
             <div className="text-[11px] text-white/65 leading-tight mt-0.5 font-normal">
-              Ekosistem Koperasi PT SAI
+              Ekosistem KOPKAR SAI
             </div>
           </div>
         </button>

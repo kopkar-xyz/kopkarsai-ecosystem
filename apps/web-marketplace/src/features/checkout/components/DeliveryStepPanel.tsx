@@ -116,7 +116,7 @@ export const DeliveryStepPanel: React.FC<DeliveryStepPanelProps> = ({
               Antar ke Meja
             </span>
             <span className="text-xs text-[#665E60] block mt-0.5">
-              Ruang Kerja PT SAI
+              Ruang Kerja KOPKAR SAI
             </span>
           </div>
         </div>

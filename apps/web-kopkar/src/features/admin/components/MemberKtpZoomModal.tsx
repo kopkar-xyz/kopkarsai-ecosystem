@@ -45,7 +45,7 @@ export const MemberKtpZoomModal: React.FC<MemberKtpZoomModalProps> = ({
         ) : (
           <div className="rounded-xl bg-[#165239] text-white p-5 space-y-3">
             <div className="text-[11px] uppercase tracking-wider text-[#F2C94C] font-semibold">
-              Kartu Identitas Karyawan PT SAI
+              Kartu Identitas Karyawan KOPKAR SAI
             </div>
             <div className="font-okashi text-[20px]">{member.fullName}</div>
             <div className="font-mono text-[13px] text-white/85 tabular-nums">

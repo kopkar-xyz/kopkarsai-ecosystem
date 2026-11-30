@@ -49,7 +49,7 @@ export const MobileMenuDrawer: React.FC<MobileMenuDrawerProps> = ({ open, onClos
                 KOPKARSAI
               </div>
               <div className="text-[11px] text-white/65 leading-tight mt-0.5">
-                Ekosistem Koperasi PT SAI
+                Ekosistem KOPKAR SAI
               </div>
             </div>
           </div>

@@ -25,7 +25,7 @@ export const DEFAULT_STORE_CONFIG: StoreOperationalConfig = {
   poCutoffTime: '15:00',
   bankName: 'Bank Mandiri',
   accountNumber: '123-00-4567890-1',
-  accountHolder: 'Koperasi Karyawan PT SAI',
+  accountHolder: 'KOPKAR SAI',
   piketPhone: '0812-3456-7890',
   counterLocation: 'Counter Lantai 2, Gedung Serbaguna SAI',
 };

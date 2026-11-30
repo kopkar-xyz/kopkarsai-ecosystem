@@ -33,7 +33,7 @@ export const ExpandingGatewayPanels: React.FC = () => {
     cooperative: {
       service: cooperativeService,
       imageSrc: cooperativePreviewImg,
-      imageAlt: 'Pratinjau antarmuka web Sistem Koperasi Karyawan PT SAI',
+      imageAlt: 'Pratinjau antarmuka web Sistem KOPKAR SAI',
       bgColor: 'bg-[#F7F9F4]',
       borderColor: 'border-white/80',
       titleColor: 'text-[#043D1D]',
@@ -47,7 +47,7 @@ export const ExpandingGatewayPanels: React.FC = () => {
     marketplace: {
       service: marketplaceService,
       imageSrc: marketplacePreviewImg,
-      imageAlt: 'Pratinjau antarmuka web Marketplace Belanja Karyawan PT SAI',
+      imageAlt: 'Pratinjau antarmuka web Marketplace Belanja KOPKAR SAI',
       bgColor: 'bg-white',
       borderColor: 'border-white/80',
       titleColor: 'text-[#043D1D]',

@@ -49,7 +49,7 @@ export const DigitalMemberCard: React.FC<DigitalMemberCardProps> = ({
   shuPoints = '1.420',
   activeSavings = 'Rp 4.800.000',
   creditLimit = 'Rp 35.000.000',
-  subtitle = 'Kartu Anggota Digital PT SAI',
+  subtitle = 'Kartu Anggota Digital KOPKAR SAI',
   statusLabel = 'Aktif',
   rightMetricLabel = 'Poin SHU',
   rightMetricValue,

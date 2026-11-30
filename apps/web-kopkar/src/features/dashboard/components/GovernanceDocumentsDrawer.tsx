@@ -23,8 +23,8 @@ const STORAGE_KEY = 'kopkar_governance_docs_v2';
 const DEFAULT_DOCS: GovernanceDocItem[] = [
   {
     id: 'gov-adart',
-    title: 'AD/ART KOPKAR PT SAI',
-    description: 'Anggaran Dasar & Rumah Tangga resmi Koperasi Karyawan PT SAI.',
+    title: 'AD/ART KOPKAR SAI',
+    description: 'Anggaran Dasar & Rumah Tangga resmi KOPKAR SAI.',
     sourceType: 'PDF',
     version: 'v2026.1',
     updatedAt: '20 Nov 2026',
