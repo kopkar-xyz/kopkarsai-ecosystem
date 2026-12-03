@@ -15,11 +15,11 @@ export const FinancialMetricsHeader: React.FC<FinancialMetricsHeaderProps> = ({
   remainingCeiling = 35000000,
 }) => {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
       <KpiStatCard
         label="Batas Plafon Maksimal"
         value={formatCurrencyIDR(maxCeiling)}
-        pill="Aturan Resmi Koperasi (KK-REQ-006)"
+        pill="Plafon maksimal per anggota"
         icon={ShieldCheck}
       />
       <KpiStatCard
@@ -32,7 +32,7 @@ export const FinancialMetricsHeader: React.FC<FinancialMetricsHeaderProps> = ({
       <KpiStatCard
         label="Sisa Hak Plafon Pengajuan"
         value={formatCurrencyIDR(remainingCeiling)}
-        pill="Tersedia untuk diajukan"
+        pill="Tersedia untuk simulasi baru"
         icon={Wallet}
       />
     </div>

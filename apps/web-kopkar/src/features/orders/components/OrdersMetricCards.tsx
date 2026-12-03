@@ -30,7 +30,7 @@ export const OrdersMetricCards: React.FC<OrdersMetricCardsProps> = ({
           </div>
           <div className="text-[10.5px] sm:text-[11.5px] text-[#7A867E] mt-1 truncate">{pendingSubtitle}</div>
         </div>
-        <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#FEF3C7] text-[#B45309] flex items-center justify-center shrink-0">
+        <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-[#FEF3C7] text-[#B45309] flex items-center justify-center shrink-0">
           <Clock className="w-4 h-4 sm:w-5 sm:h-5" />
         </div>
       </div>

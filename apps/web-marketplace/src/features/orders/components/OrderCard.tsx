@@ -1,11 +1,13 @@
 import React from 'react';
-import { Clock, QrCode, MapPin } from 'lucide-react';
+import { Clock, QrCode, MapPin, AlertTriangle, Star } from 'lucide-react';
 import { Order, OrderStatus } from '../../../types/order';
 
 interface OrderCardProps {
   order: Order;
   onViewReceipt: (order: Order) => void;
   onReorder?: (order: Order) => void;
+  onReportDefect?: (order: Order) => void;
+  onWriteReview?: (order: Order) => void;
 }
 
 const STATUS_PILL: Record<OrderStatus, { label: string; bg: string; text: string }> = {
@@ -35,7 +37,7 @@ const STATUS_PILL: Record<OrderStatus, { label: string; bg: string; text: string
  * OrderCard — Kartu Riwayat Pesanan Konsumen (1:1 Sesuai Gambar 6)
  * Budget: < 200 LOC.
  */
-export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewReceipt, onReorder }) => {
+export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewReceipt, onReorder, onReportDefect, onWriteReview }) => {
   const statusCfg = STATUS_PILL[order.status];
   const formatPrice = (val: number) => 'Rp ' + val.toLocaleString('id-ID');
 
@@ -87,6 +89,9 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewReceipt, onRe
                 </p>
                 <p className="text-[11px] text-[#8C827A] mt-0.5">
                   {item.quantity} × {formatPrice(item.price)}
+                  {item.deliveryType === 'PO_H1' && order.poPickupDate && (
+                    <span className="ml-2 text-[#83273B] font-medium">· PO Ambil: {order.poPickupDate}</span>
+                  )}
                 </p>
                 {item.note && (
                   <p className="text-[11px] text-[#665E60] italic mt-0.5">
@@ -111,7 +116,27 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewReceipt, onRe
           </span>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          {order.status === 'SELESAI' && onWriteReview && (
+            <button
+              type="button"
+              onClick={() => onWriteReview(order)}
+              className="flex items-center gap-1 px-3 py-2 rounded-xl border border-[#EAE3D5] bg-white hover:bg-[#FAF6F0] text-[#1A1615] text-xs font-semibold transition-all cursor-pointer"
+            >
+              <Star className="w-3.5 h-3.5 text-[#E5A812] fill-[#E5A812]" />
+              <span>Beri Ulasan</span>
+            </button>
+          )}
+          {order.status === 'SELESAI' && onReportDefect && (
+            <button
+              type="button"
+              onClick={() => onReportDefect(order)}
+              className="flex items-center gap-1 px-3 py-2 rounded-xl border border-[#F5E0A3] bg-[#FEF9EA] hover:bg-[#FEF3C7] text-[#8A5A00] text-xs font-semibold transition-all cursor-pointer"
+            >
+              <AlertTriangle className="w-3.5 h-3.5" />
+              <span>Lapor Cacat</span>
+            </button>
+          )}
           {order.status === 'SELESAI' && onReorder && (
             <button
               type="button"

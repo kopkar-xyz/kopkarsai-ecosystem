@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { X, Sparkles, CheckCircle2, ArrowUpRight } from 'lucide-react';
 import clsx from 'clsx';
 import cardKoperasiBg from '../../assets/illustrations/card-koperasi-bg.jpg';
@@ -457,7 +457,7 @@ export const FeatureCardsGrid: React.FC = () => {
                   <h4 className="font-heading font-bold text-xl text-[#0B4A25]">
                     Benefit Eksklusif Anggota
                   </h4>
-                  <p className="text-xs text-[#5C4C43]">KOPKAR SAI</p>
+                  <p className="text-xs text-[#5C4C43]">KOPKARSAI</p>
                 </div>
               </div>
               <button

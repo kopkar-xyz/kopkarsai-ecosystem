@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { ArrowRight, BookOpen, ShieldCheck, Store, User } from 'lucide-react';
 import { useKopkarRole } from '../app/auth/RoleContext';
 import { useRouter } from '../app/router';
@@ -22,8 +22,8 @@ import {
 
 /**
  * DashboardView (Beranda Koperasi) — KK-SCR-004 & KK-SCR-014
- * Pusat Informasi & Operasional KOPKAR SAI yang otomatis menyesuaikan konten
- * berdasarkan peran aktif (Anggota, Mitra Supplier, Admin Toko, Kepala Koperasi).
+ * Pusat Informasi & Operasional KOPKARSAI yang otomatis menyesuaikan konten
+ * berdasarkan peran aktif (Anggota, Mitra Supplier, Admin Toko, Kepala Toko).
  */
 export const DashboardView: React.FC = () => {
   const { currentUser } = useKopkarRole();

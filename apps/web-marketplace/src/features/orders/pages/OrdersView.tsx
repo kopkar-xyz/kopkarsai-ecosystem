@@ -3,6 +3,8 @@ import { ArrowLeft } from 'lucide-react';
 import { Order } from '../../../types/order';
 import { UserProfile } from '../../../types/auth';
 import { OrderCard } from '../components/OrderCard';
+import { DefectReportModal } from '../components/DefectReportModal';
+import { ProductReviewModal } from '../components/ProductReviewModal';
 import { OrdersSidebar, FilterTab, PaymentFilter } from '../components/OrdersSidebar';
 import { OrdersFilterBar, DateFilter, SortOrder } from '../components/OrdersFilterBar';
 
@@ -32,6 +34,8 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
   const [dateFilter, setDateFilter] = useState<DateFilter>('ALL');
   const [sortBy, setSortBy] = useState<SortOrder>('NEWEST');
   const [openDropdown, setOpenDropdown] = useState<'none' | 'date' | 'sort'>('none');
+  const [defectOrder, setDefectOrder] = useState<Order | null>(null);
+  const [reviewOrder, setReviewOrder] = useState<Order | null>(null);
 
   const isGaRole = currentUser?.role === 'GA';
 
@@ -59,12 +63,10 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
   const todayOrders = userOrders.filter((o) => o.createdAt.includes('23 Nov 2026') || o.createdAt.includes('Hari Ini'));
   const todayTotal = todayOrders.reduce((sum, o) => sum + o.totalAmount, 0);
 
-  // Rekap Finansial Bulanan
+  // Rekap Finansial Bulanan (QRIS Only)
   const monthTotal = userOrders.reduce((sum, o) => sum + o.totalAmount, 0);
-  const payrollOrders = userOrders.filter((o) => o.paymentMethod === 'PAYROLL_DEDUCTION');
-  const payrollTotal = payrollOrders.reduce((sum, o) => sum + o.totalAmount, 0);
-  const directOrders = userOrders.filter((o) => o.paymentMethod !== 'PAYROLL_DEDUCTION');
-  const directTotal = directOrders.reduce((sum, o) => sum + o.totalAmount, 0);
+  const directOrders = userOrders;
+  const directTotal = monthTotal;
 
   const filteredOrders = userOrders
     .filter((ord) => {
@@ -73,8 +75,6 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
       } else if (activeTab !== 'ALL' && ord.status !== activeTab) {
         return false;
       }
-      if (!isGaRole && paymentFilter === 'PAYROLL' && ord.paymentMethod !== 'PAYROLL_DEDUCTION') return false;
-      if (!isGaRole && paymentFilter === 'DIRECT' && ord.paymentMethod === 'PAYROLL_DEDUCTION') return false;
       if ((onlyToday || dateFilter === 'TODAY') && !ord.createdAt.includes('23 Nov 2026') && !ord.createdAt.includes('Hari Ini')) return false;
       if (dateFilter === 'YESTERDAY' && !ord.createdAt.includes('22 Nov 2026')) return false;
       if (searchQuery.trim()) {
@@ -129,8 +129,6 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
           onToggleOnlyToday={() => { setOnlyToday(!onlyToday); if (!onlyToday) setActiveTab('ALL'); }}
           monthTotal={monthTotal}
           monthOrdersCount={userOrders.length}
-          payrollTotal={payrollTotal}
-          payrollCount={payrollOrders.length}
           directTotal={directTotal}
           directCount={directOrders.length}
           paymentFilter={paymentFilter}
@@ -158,7 +156,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
             <p>
               {filteredOrders.length} pesanan
               {!isGaRole && paymentFilter !== 'ALL' && (
-                <span className="font-semibold text-[#83273B]"> ({paymentFilter === 'PAYROLL' ? 'Potong Gaji' : 'QRIS/Transfer'})</span>
+                <span className="font-semibold text-[#83273B]"> (QRIS)</span>
               )}
               , total belanja <span className="font-semibold text-xs text-[#1A1615]">Rp {totalSum.toLocaleString('id-ID')}</span>
             </p>
@@ -169,7 +167,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
 
           <div className="space-y-4">
             {filteredOrders.map((order) => (
-              <OrderCard key={order.id} order={order} onViewReceipt={onViewReceipt} onReorder={onReorder} />
+              <OrderCard key={order.id} order={order} onViewReceipt={onViewReceipt} onReorder={onReorder} onReportDefect={setDefectOrder} onWriteReview={setReviewOrder} />
             ))}
             {filteredOrders.length === 0 && (
               <div className="bg-white border border-[#EAE3D5] rounded-2xl p-12 text-center text-[#8C827A]">
@@ -179,6 +177,8 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
           </div>
         </main>
       </div>
+      <DefectReportModal order={defectOrder} onClose={() => setDefectOrder(null)} />
+      <ProductReviewModal order={reviewOrder} onClose={() => setReviewOrder(null)} />
     </div>
   );
 };

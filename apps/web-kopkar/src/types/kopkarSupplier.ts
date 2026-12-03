@@ -10,10 +10,22 @@ export interface SampleTest {
   testDateLabel?: string;
   announcementDateLabel?: string;
   image?: string;
-  status: 'Menunggu Uji' | 'Lulus' | 'Perlu Revisi';
-  stageBadge?: 'SCHEDULED' | 'IN_TESTING' | 'APPROVED' | 'REVISION_NEEDED';
+  status: 'Menunggu Uji' | 'OK' | 'N-OK';
+  stageBadge?:
+    | 'DRAFT'
+    | 'PENDING_SAMPLE_SUBMISSION'
+    | 'SAMPLE_SUBMITTED'
+    | 'UNDER_REVIEW'
+    | 'APPROVED'
+    | 'REVISION_REQUIRED'
+    | 'RESUBMISSION_PENDING'
+    | 'SCHEDULED'
+    | 'IN_TESTING'
+    | 'REVISION_NEEDED';
   financialMarginPct?: number;
-  score?: number;
+  costPrice?: number;
+  sellingPrice?: number;
+  qtyBatch?: number;
   inspectorNote?: string;
   checklist: {
     rasa: boolean;

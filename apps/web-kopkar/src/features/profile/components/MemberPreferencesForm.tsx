@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ChevronDown, CheckCircle2 } from 'lucide-react';
+import { CheckCircle2, KeyRound } from 'lucide-react';
 
 interface MemberPreferencesFormProps {
   initialName?: string;
@@ -11,7 +11,6 @@ interface MemberPreferencesFormProps {
     phone: string;
     plantUnit: 'SAI-B' | 'SAI-T';
     deliveryLocation: string;
-    paymentMethod: string;
   }) => void;
 }
 
@@ -26,7 +25,7 @@ export const MemberPreferencesForm: React.FC<MemberPreferencesFormProps> = ({
   const [phone, setPhone] = useState('0812-8890-4412');
   const [selectedUnit, setSelectedUnit] = useState<'SAI-B' | 'SAI-T'>(plantUnit);
   const [deliveryLocation, setDeliveryLocation] = useState('Gedung Produksi Line B');
-  const [paymentMethod, setPaymentMethod] = useState('Potong Gaji Otomatis');
+  const [newPassword, setNewPassword] = useState('');
   const [isSuccess, setIsSuccess] = useState(false);
 
   React.useEffect(() => {
@@ -37,7 +36,8 @@ export const MemberPreferencesForm: React.FC<MemberPreferencesFormProps> = ({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     onPlantUnitChange?.(selectedUnit);
-    onSave?.({ fullName, email, phone, plantUnit: selectedUnit, deliveryLocation, paymentMethod });
+    onSave?.({ fullName, email, phone, plantUnit: selectedUnit, deliveryLocation });
+    setNewPassword('');
     setIsSuccess(true);
     setTimeout(() => setIsSuccess(false), 3000);
   };
@@ -48,21 +48,19 @@ export const MemberPreferencesForm: React.FC<MemberPreferencesFormProps> = ({
       className="bg-white border border-[#E9E2D2] rounded-2xl p-5 sm:p-6 shadow-xs space-y-4 select-none"
     >
       {/* Header Formulir */}
-      <div className="pb-1 border-b border-[#E9E2D2]/60">
+      <div className="pb-2 border-b border-[#E9E2D2]/60">
         <h2 className="text-base font-heading font-medium text-[#14261E]">
-          Preferensi Layanan Anggota
+          Profil Kontak &amp; Keamanan Akun
         </h2>
         <p className="text-xs font-sans text-[#5C6F67] mt-0.5">
-          Atur titik pengantaran internal dan metode pembayaran default
+          Perbarui kontak WhatsApp, email perusahaan, unit pabrik, dan kata sandi akun
         </p>
       </div>
 
       {/* Baris 1: Nama Lengkap & Email Perusahaan */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
         <div className="space-y-1">
-          <label className="block text-xs font-sans text-[#1A2421]">
-            Nama Lengkap
-          </label>
+          <label className="block text-xs font-sans text-[#1A2421]">Nama Lengkap</label>
           <input
             type="text"
             value={fullName}
@@ -72,9 +70,7 @@ export const MemberPreferencesForm: React.FC<MemberPreferencesFormProps> = ({
         </div>
 
         <div className="space-y-1">
-          <label className="block text-xs font-sans text-[#1A2421]">
-            Email Perusahaan
-          </label>
+          <label className="block text-xs font-sans text-[#1A2421]">Email Perusahaan</label>
           <input
             type="email"
             value={email}
@@ -87,9 +83,7 @@ export const MemberPreferencesForm: React.FC<MemberPreferencesFormProps> = ({
       {/* Baris 2: Nomor WhatsApp & Titik Pengantaran Internal */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
         <div className="space-y-1">
-          <label className="block text-xs font-sans text-[#1A2421]">
-            Nomor WhatsApp
-          </label>
+          <label className="block text-xs font-sans text-[#1A2421]">Nomor WhatsApp</label>
           <input
             type="tel"
             value={phone}
@@ -111,7 +105,7 @@ export const MemberPreferencesForm: React.FC<MemberPreferencesFormProps> = ({
         </div>
       </div>
 
-      {/* Baris 3: Unit Pabrik (SAI-B / SAI-T) & Metode Pembayaran Utama */}
+      {/* Baris 3: Unit Pabrik (SAI-B / SAI-T) & Ganti Kata Sandi */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
         <div className="space-y-1">
           <label className="block text-xs font-sans text-[#1A2421]">
@@ -140,21 +134,19 @@ export const MemberPreferencesForm: React.FC<MemberPreferencesFormProps> = ({
 
         <div className="space-y-1">
           <label className="block text-xs font-sans text-[#1A2421]">
-            Metode Pembayaran Utama
+            Kata Sandi Baru (Opsional)
           </label>
           <div className="relative">
-            <select
-              value={paymentMethod}
-              onChange={(e) => setPaymentMethod(e.target.value)}
-              className="w-full h-10 px-3.5 pr-8 rounded-xl bg-[#FAF7F2] border border-[#E9E2D2]/60 text-xs font-sans text-[#1A2421] focus:outline-none focus:border-[#1F5B45] transition-colors appearance-none cursor-pointer"
-            >
-              <option value="Potong Gaji Otomatis">Potong Gaji Otomatis</option>
-              <option value="Saldo Simpanan Sukarela">Saldo Simpanan Sukarela</option>
-              <option value="QRIS Mandiri Kasir">QRIS Mandiri Kasir</option>
-            </select>
-            <ChevronDown
+            <KeyRound
               size={14}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#5C6F67] pointer-events-none"
+              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#5C6F67] pointer-events-none"
+            />
+            <input
+              type="password"
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              placeholder="Kosongkan jika tidak ingin mengganti"
+              className="w-full h-10 pl-9 pr-3.5 rounded-xl bg-[#FAF7F2] border border-[#E9E2D2]/60 text-xs font-sans text-[#1A2421] focus:outline-none focus:border-[#1F5B45] transition-colors"
             />
           </div>
         </div>

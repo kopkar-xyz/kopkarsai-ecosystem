@@ -36,8 +36,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   const totalPrice = cart.reduce((sum, i) => sum + i.product.price * i.quantity, 0);
   const formatPrice = (val: number) => 'Rp ' + val.toLocaleString('id-ID');
 
-  const sameDayItems = cart.filter((i) => (i.product.deliveryType || 'SAME_DAY') === 'SAME_DAY');
-  const preOrderItems = cart.filter((i) => i.product.deliveryType === 'PO_H1');
+  const sameDayItems = cart.filter((i) => (i.product.deliveryType || 'SAME_DAY') === 'SAME_DAY' && i.quantity <= 30);
+  const preOrderItems = cart.filter((i) => i.product.deliveryType === 'PO_H1' || i.quantity > 30);
 
   const handleSaveNote = (productId: string, noteText: string) => {
     setNotes((prev) => {
@@ -131,8 +131,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               <div className="pt-1 flex items-start gap-2 text-xs text-[#665E60]">
                 <Info className="w-4 h-4 text-[#8C827A] shrink-0 mt-0.5" />
                 <p className="text-[11px] leading-relaxed">
-                  Dibayar lewat <strong className="text-[#1A1615] font-semibold">Payroll Deduction</strong> atau{' '}
-                  <strong className="text-[#1A1615] font-semibold">QRIS Mandiri</strong> saat checkout.
+                  Dibayar lewat <strong className="text-[#1A1615] font-semibold">QRIS</strong> saat checkout (tanpa potong gaji).
                 </p>
               </div>
             </div>

@@ -12,6 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import { Button } from '../../../components/ui/Button';
+import { ModalPortal } from '../../../components/ui/ModalPortal';
 import { formatCurrencyIDR } from '../../../lib/utils';
 import type { CompleteSubmissionFormData, SubmissionFormErrors } from '../types';
 import { getFirstSubmissionErrorStep } from '../hooks/useProductSubmission';
@@ -54,8 +55,9 @@ export const SubmissionConfirmModal: React.FC<SubmissionConfirmModalProps> = ({
   const originLabel = formData.origin === 'BUAT_SENDIRI' ? 'Buat Sendiri' : 'Supply dari Orang';
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-fadeIn select-none"
+    <ModalPortal>
+      <div
+        className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-fadeIn select-none"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -198,6 +200,7 @@ export const SubmissionConfirmModal: React.FC<SubmissionConfirmModalProps> = ({
           )}
         </div>
       </div>
-    </div>
+      </div>
+    </ModalPortal>
   );
 };

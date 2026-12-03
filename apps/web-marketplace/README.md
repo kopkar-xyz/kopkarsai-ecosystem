@@ -1,4 +1,4 @@
-# KopKar SAI — Web Marketplace (`apps/web-marketplace`)
+﻿# KOPKARSAI — Web Marketplace (`apps/web-marketplace`)
 
 Aplikasi web belanja internal khusus karyawan PT SAI yang melayani pemesanan produk fisik toko koperasi same-day serta katering basah pre-order (PO H-1).
 

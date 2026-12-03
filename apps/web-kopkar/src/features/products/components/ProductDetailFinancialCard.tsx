@@ -28,7 +28,7 @@ export const ProductDetailFinancialCard: React.FC<ProductDetailFinancialCardProp
       {/* Left: Struktur Harga & Margin */}
       <div className="lg:col-span-7 space-y-3.5">
         <div className="flex items-center justify-between gap-2">
-          <h3 className="text-[16px] font-semibold text-[#18221D]">
+          <h3 className="text-[16px] font-medium text-[#18221D]">
             Struktur Harga &amp; Margin
           </h3>
           <div className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#165239]">
@@ -40,7 +40,7 @@ export const ProductDetailFinancialCard: React.FC<ProductDetailFinancialCardProp
         <div className="rounded-2xl border border-[#EAE4D3] bg-white divide-y divide-[#F0EBDC] text-[13px]">
           <div className="px-4 py-3.5 flex items-center justify-between gap-3">
             <span className="text-[#526058]">HPP Supplier (Bersih)</span>
-            <span className="font-semibold text-[#18221D] tabular-nums">
+            <span className="font-medium text-[#18221D] tabular-nums">
               {formatCurrencyIDR(costPrice)} / porsi
             </span>
           </div>
@@ -54,14 +54,14 @@ export const ProductDetailFinancialCard: React.FC<ProductDetailFinancialCardProp
 
           <div className="px-4 py-3.5 flex items-center justify-between gap-3">
             <span className="text-[#526058]">Margin Koperasi</span>
-            <span className="font-semibold text-[#165239] tabular-nums">
+            <span className="font-medium text-[#165239] tabular-nums">
               {formatCurrencyIDR(marginAmount)} ({marginPercent}%)
             </span>
           </div>
 
           <div className="px-4 py-3.5 flex items-center justify-between gap-3">
             <span className="text-[#526058]">Kuota Dropping per Batch</span>
-            <span className="font-semibold text-[#18221D] tabular-nums">
+            <span className="font-medium text-[#18221D] tabular-nums">
               {quotaPorsi} porsi
             </span>
           </div>

@@ -207,6 +207,8 @@ export function useProductSubmission() {
         }
         if (formData.qtyKirim <= 0) {
           newErrors.qtyKirim = 'Jumlah kirim minimal 1 unit / porsi.';
+        } else if (formData.qtyKirim > 75) {
+          newErrors.qtyKirim = 'Maksimal qty supply non-konsinyasi adalah 75 unit / porsi per item.';
         }
         if (!formData.productionTime) {
           newErrors.productionTime = 'Jam pembuatan produk wajib diisi.';

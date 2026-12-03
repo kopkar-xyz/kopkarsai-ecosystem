@@ -1,4 +1,4 @@
-export interface FaqItem {
+﻿export interface FaqItem {
   id: string;
   category: 'Memesan' | 'Pembayaran' | 'Pengambilan';
   question: string;
@@ -35,7 +35,7 @@ export const INITIAL_FAQS: FaqItem[] = [
     id: 'faq-004',
     category: 'Pembayaran',
     question: 'Bagaimana cara membayar?',
-    answer: 'Pembayaran dapat melalui Transfer Rekening Mandiri Koperasi (unggah bukti bayar), QRIS Mandiri, atau Potong Gaji (Payroll Deduction).',
+    answer: 'Seluruh pembayaran dilakukan melalui QRIS KOPKARSAI (unggah bukti bayar QRIS saat checkout).',
     targetRole: 'CUSTOMER',
   },
 

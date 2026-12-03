@@ -54,14 +54,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           )}
         </div>
 
-        {/* Title & Description */}
+        {/* Title */}
         <h3 className="font-heading font-bold text-sm sm:text-base text-[#1A1615] group-hover:text-[#83273B] transition-colors line-clamp-1">
           {product.name}
         </h3>
-
-        <p className="text-xs text-[#665E60] line-clamp-2 mt-1 leading-relaxed">
-          {product.description}
-        </p>
 
         {/* Rating & Stock */}
         <div className="flex items-center gap-3 mt-3 text-xs text-[#665E60]">

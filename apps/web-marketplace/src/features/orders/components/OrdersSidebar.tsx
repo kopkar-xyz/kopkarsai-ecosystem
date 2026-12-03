@@ -3,7 +3,7 @@ import { OrderStatus } from '../../../types/order';
 import { OrdersMonthlyRecapCard } from './OrdersMonthlyRecapCard';
 
 export type FilterTab = 'ALL' | 'ACTIVE' | OrderStatus;
-export type PaymentFilter = 'ALL' | 'PAYROLL' | 'DIRECT';
+export type PaymentFilter = 'ALL' | 'QRIS';
 
 interface OrdersSidebarProps {
   isGaRole?: boolean;
@@ -14,8 +14,6 @@ interface OrdersSidebarProps {
   onToggleOnlyToday: () => void;
   monthTotal: number;
   monthOrdersCount: number;
-  payrollTotal: number;
-  payrollCount: number;
   directTotal: number;
   directCount: number;
   paymentFilter: PaymentFilter;
@@ -66,8 +64,6 @@ export const OrdersSidebar: React.FC<OrdersSidebarProps> = ({
   onToggleOnlyToday,
   monthTotal,
   monthOrdersCount,
-  payrollTotal,
-  payrollCount,
   directTotal,
   directCount,
   paymentFilter,
@@ -126,8 +122,6 @@ export const OrdersSidebar: React.FC<OrdersSidebarProps> = ({
         <OrdersMonthlyRecapCard
           monthTotal={monthTotal}
           monthOrdersCount={monthOrdersCount}
-          payrollTotal={payrollTotal}
-          payrollCount={payrollCount}
           directTotal={directTotal}
           directCount={directCount}
           paymentFilter={paymentFilter}

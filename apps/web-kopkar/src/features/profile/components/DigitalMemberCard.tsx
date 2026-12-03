@@ -47,9 +47,7 @@ export const DigitalMemberCard: React.FC<DigitalMemberCardProps> = ({
   roleDescription = 'Production · Anggota & Operator',
   nik = 'SAI-2024-001',
   shuPoints = '1.420',
-  activeSavings = 'Rp 4.800.000',
-  creditLimit = 'Rp 35.000.000',
-  subtitle = 'Kartu Anggota Digital KOPKAR SAI',
+  subtitle = 'Kartu Anggota Digital KOPKARSAI',
   statusLabel = 'Aktif',
   rightMetricLabel = 'Poin SHU',
   rightMetricValue,
@@ -115,7 +113,7 @@ export const DigitalMemberCard: React.FC<DigitalMemberCardProps> = ({
                   background: `radial-gradient(circle at ${tilt.mx}% ${tilt.my}%, rgba(255,255,255,.5), rgba(255,255,255,0) 50%)`,
                 }}
               />
-              <div aria-hidden="true" className="absolute right-[-4px] bottom-[-32px] font-kanji font-black text-[135px] sm:text-[150px] leading-none text-[#e8c46e] opacity-[0.07] tracking-[-8px] pointer-events-none [writing-mode:vertical-rl]">
+              <div aria-hidden="true" className="absolute right-[-4px] bottom-[-32px] font-okashi text-[135px] sm:text-[150px] leading-none text-[#e8c46e] opacity-[0.07] tracking-[-8px] pointer-events-none [writing-mode:vertical-rl]">
                 組合
               </div>
 
@@ -165,7 +163,7 @@ export const DigitalMemberCard: React.FC<DigitalMemberCardProps> = ({
               className="absolute inset-0 rounded-2xl overflow-hidden [backface-visibility:hidden] [-webkit-backface-visibility:hidden] [transform:rotateY(180deg)] text-[#f3efe2] p-5 sm:p-6 flex flex-col items-center justify-center text-center gap-2"
               style={CARD_SURFACE_STYLE}
             >
-              <div aria-hidden="true" className="absolute right-[-4px] bottom-[-32px] font-kanji font-black text-[135px] sm:text-[150px] leading-none text-[#e8c46e] opacity-[0.07] tracking-[-8px] pointer-events-none [writing-mode:vertical-rl]">
+              <div aria-hidden="true" className="absolute right-[-4px] bottom-[-32px] font-okashi text-[135px] sm:text-[150px] leading-none text-[#e8c46e] opacity-[0.07] tracking-[-8px] pointer-events-none [writing-mode:vertical-rl]">
                 組合
               </div>
               <div className="relative z-10 w-28 h-28 sm:w-32 sm:h-32 bg-[#f8f3e4] rounded-xl p-2.5 shadow-[0_0_0_3px_#e8c46e] flex items-center justify-center">
@@ -193,18 +191,6 @@ export const DigitalMemberCard: React.FC<DigitalMemberCardProps> = ({
             <RotateCw size={13} className="text-[#5C6F67]" />
             <span>{isFlipped ? 'Kembali ke Kartu Depan' : 'Tampilkan QR Kasir'}</span>
           </button>
-
-          {/* 3. Dua Kotak Metrik: Simpanan Aktif & Limit Kredit */}
-          <div className="grid grid-cols-2 gap-3">
-            <div className="bg-white border border-[#E9E2D2] rounded-2xl p-4 shadow-xs space-y-1">
-              <span className="text-xs font-sans text-[#5C6F67] block">Simpanan Aktif</span>
-              <span className="text-base sm:text-lg font-heading font-medium text-[#1A2421] block tabular-nums">{activeSavings}</span>
-            </div>
-            <div className="bg-white border border-[#E9E2D2] rounded-2xl p-4 shadow-xs space-y-1">
-              <span className="text-xs font-sans text-[#5C6F67] block">Limit Kredit</span>
-              <span className="text-base sm:text-lg font-heading font-medium text-[#1A2421] block tabular-nums">{creditLimit}</span>
-            </div>
-          </div>
         </>
       )}
     </div>

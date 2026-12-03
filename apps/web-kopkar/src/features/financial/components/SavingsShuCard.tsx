@@ -26,59 +26,64 @@ export const SavingsShuCard: React.FC<SavingsShuCardProps> = ({
   const totalActiveSavings = simpananPokok + simpananWajib + simpananSukarela;
 
   return (
-    <div className="bg-white border border-[#EAE4D3] rounded-2xl p-6 space-y-4 select-none">
+    <div className="bg-white border border-[#EAE4D3] rounded-2xl p-5 sm:p-6 space-y-4 select-none shadow-2xs">
       {/* Header Saldo */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#F0EBDC] pb-3">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-[#EAF4EE] text-[#165239] flex items-center justify-center">
-            <PiggyBank size={18} />
+          <div className="w-8 h-8 rounded-xl bg-[#EAF4EE] text-[#165239] flex items-center justify-center">
+            <PiggyBank size={17} />
           </div>
-          <h2 className="font-okashi text-[19px] text-[#18221D]">
-            Saldo Simpanan & Estimasi SHU Tahunan
-          </h2>
+          <div>
+            <h2 className="text-[15.5px] font-medium text-[#18221D]">
+              Saldo Simpanan &amp; Estimasi SHU Tahunan
+            </h2>
+            <p className="text-[11.5px] text-[#7A867E]">
+              Akumulasi simpanan aktif Anda di koperasi saat ini
+            </p>
+          </div>
         </div>
-        <span className="text-[12.5px] text-[#526058]">
+        <div className="px-3 py-1.5 rounded-xl bg-[#FAF8F2] border border-[#EAE4D3] text-[12px] text-[#526058]">
           Total Saldo Aktif:{' '}
-          <strong className="text-[#18221D] font-semibold tabular-nums">
+          <strong className="text-[#165239] font-medium tabular-nums">
             {formatCurrencyIDR(totalActiveSavings)}
           </strong>
-        </span>
+        </div>
       </div>
 
       {/* Grid 4 Kotak Simpanan & SHU */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="bg-[#FAF7EE] rounded-xl p-3.5 border border-[#EAE4D3]">
+        <div className="bg-[#FAF8F2] rounded-xl p-3.5 border border-[#EAE4D3]">
           <span className="text-[11.5px] text-[#7A867E] block">
-            Simpanan Pokok:
+            Simpanan Pokok
           </span>
-          <span className="text-[14px] font-semibold text-[#18221D] block mt-1 tabular-nums">
+          <span className="text-[15px] font-medium text-[#18221D] block mt-1 tabular-nums">
             {formatCurrencyIDR(simpananPokok)}
           </span>
         </div>
 
-        <div className="bg-[#FAF7EE] rounded-xl p-3.5 border border-[#EAE4D3]">
+        <div className="bg-[#FAF8F2] rounded-xl p-3.5 border border-[#EAE4D3]">
           <span className="text-[11.5px] text-[#7A867E] block">
-            Simpanan Wajib:
+            Simpanan Wajib
           </span>
-          <span className="text-[14px] font-semibold text-[#18221D] block mt-1 tabular-nums">
+          <span className="text-[15px] font-medium text-[#18221D] block mt-1 tabular-nums">
             {formatCurrencyIDR(simpananWajib)}
           </span>
         </div>
 
-        <div className="bg-[#FAF7EE] rounded-xl p-3.5 border border-[#EAE4D3]">
+        <div className="bg-[#FAF8F2] rounded-xl p-3.5 border border-[#EAE4D3]">
           <span className="text-[11.5px] text-[#7A867E] block">
-            Simpanan Sukarela:
+            Simpanan Sukarela
           </span>
-          <span className="text-[14px] font-semibold text-[#18221D] block mt-1 tabular-nums">
+          <span className="text-[15px] font-medium text-[#18221D] block mt-1 tabular-nums">
             {formatCurrencyIDR(simpananSukarela)}
           </span>
         </div>
 
         <div className="bg-[#EAF4EE] rounded-xl p-3.5 border border-[#B7DFC7] text-[#165239]">
           <span className="text-[11.5px] text-[#15803D] block font-medium">
-            Estimasi SHU Tahun Ini:
+            Estimasi SHU Tahun Ini
           </span>
-          <span className="text-[14px] font-semibold text-[#165239] block mt-1 tabular-nums">
+          <span className="text-[15px] font-medium text-[#165239] block mt-1 tabular-nums">
             {formatCurrencyIDR(estimasiShu)}
           </span>
         </div>

@@ -1,4 +1,4 @@
-import { ProductItem } from '../types/catalog';
+﻿import { ProductItem } from '../types/catalog';
 
 export const MOCK_PRODUCTS: ProductItem[] = [
   {
@@ -57,7 +57,7 @@ export const MOCK_PRODUCTS: ProductItem[] = [
     calories: '210 kkal',
     stock: 14,
     badge: 'Same-Day Toko',
-    supplierName: 'Toko Fisik KopKar SAI',
+    supplierName: 'Toko Fisik KOPKARSAI',
     isGaPriorityEligible: false,
   },
   {
@@ -76,7 +76,7 @@ export const MOCK_PRODUCTS: ProductItem[] = [
     calories: '280 kkal',
     stock: 9,
     badge: 'Same-Day Toko',
-    supplierName: 'Toko Fisik KopKar SAI',
+    supplierName: 'Toko Fisik KOPKARSAI',
     isGaPriorityEligible: false,
   },
   {
@@ -96,7 +96,7 @@ export const MOCK_PRODUCTS: ProductItem[] = [
     calories: '70 kkal',
     stock: 45,
     badge: 'Same-Day Toko',
-    supplierName: 'Toko Fisik KopKar SAI',
+    supplierName: 'Toko Fisik KOPKARSAI',
     isGaPriorityEligible: false,
   },
   {
@@ -116,7 +116,7 @@ export const MOCK_PRODUCTS: ProductItem[] = [
     calories: '160 kkal',
     stock: 12,
     badge: 'Promo Dingin',
-    supplierName: 'Toko Fisik KopKar SAI',
+    supplierName: 'Toko Fisik KOPKARSAI',
     isGaPriorityEligible: false,
   },
   {

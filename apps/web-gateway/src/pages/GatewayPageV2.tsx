@@ -1,4 +1,4 @@
-import React, { useLayoutEffect, useRef } from 'react';
+﻿import React, { useLayoutEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { LogIn, UserPlus } from 'lucide-react';
 import { BrandLogo } from '../components/brand/BrandLogo';
@@ -57,7 +57,7 @@ export const GatewayPageV2: React.FC = () => {
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-[15px] font-semibold tracking-tight text-[#1A1615]">
-                  KOPKAR SAI
+                  KOPKARSAI
                 </span>
               </div>
               <p className="text-[11.5px] text-[#665E60]">

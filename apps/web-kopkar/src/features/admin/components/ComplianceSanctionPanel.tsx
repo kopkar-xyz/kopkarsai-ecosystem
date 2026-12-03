@@ -5,6 +5,7 @@ import type { ComplianceRecord } from '../../../types/kopkarAdmin';
 interface ComplianceSanctionPanelProps {
   record: ComplianceRecord;
   isReadOnly?: boolean;
+  readOnlyLabel?: string;
   onApplySanction: (id: string, severity: ComplianceRecord['severity']) => void;
 }
 
@@ -20,8 +21,8 @@ const SANCTION_TIERS: Array<{
   },
   {
     severity: 'Skorsing 7-30 Hari',
-    title: 'Skorsing 7–30 Hari',
-    subtitle: 'Sembunyikan produk dari etalase',
+    title: 'Skorsing Min. 1 Bulan',
+    subtitle: 'Larangan berjualan minimal 30 hari',
   },
   {
     severity: 'Blacklist Produk',
@@ -38,6 +39,7 @@ const SANCTION_TIERS: Array<{
 export const ComplianceSanctionPanel: React.FC<ComplianceSanctionPanelProps> = ({
   record,
   isReadOnly = false,
+  readOnlyLabel = 'Status Sanksi Berjalan',
   onApplySanction,
 }) => {
   return (
@@ -48,7 +50,7 @@ export const ComplianceSanctionPanel: React.FC<ComplianceSanctionPanelProps> = (
           <div className="text-[11.5px] text-[#7A867E] tabular-nums">
             {record.ticketId ?? 'INACT-30D'} · {record.date}
           </div>
-          <h2 className="text-[18px] font-semibold text-[#18221D] mt-0.5 leading-snug">
+          <h2 className="text-[18px] font-medium text-[#18221D] mt-0.5 leading-snug">
             {record.productName ?? record.entityName}
           </h2>
           <p className="text-[12px] text-[#7A867E] mt-0.5">
@@ -57,17 +59,17 @@ export const ComplianceSanctionPanel: React.FC<ComplianceSanctionPanelProps> = (
         </div>
 
         <div className="text-right shrink-0">
-          <div className="text-[11px] text-[#7A867E]">Skor SLA</div>
-          <div className="font-geist font-normal text-[22px] text-[#165239] tabular-nums leading-tight mt-0.5">
-            {record.slaScore ?? 85}%
-          </div>
+          <div className="text-[11px] text-[#7A867E]">Status Sanksi</div>
+          <span className="inline-flex mt-1 px-2.5 py-0.5 rounded-md bg-[#FAF8F2] border border-[#EAE4D3] text-[11.5px] font-medium text-[#18221D]">
+            {record.severity === 'Skorsing 7-30 Hari' ? 'Skorsing Min. 1 Bulan' : record.severity}
+          </span>
         </div>
       </div>
 
       {/* Ringkasan & Komitmen */}
       <div className="space-y-3">
         <div className="p-3.5 rounded-xl bg-[#FAF8F2] border border-[#EAE4D3] space-y-1">
-          <span className="text-[10.5px] font-semibold tracking-[0.06em] text-[#7A867E] uppercase block">
+          <span className="text-[10.5px] font-medium tracking-[0.06em] text-[#7A867E] uppercase block">
             RINGKASAN TEMUAN
           </span>
           <p className="text-[12.5px] text-[#18221D] leading-relaxed">
@@ -77,7 +79,7 @@ export const ComplianceSanctionPanel: React.FC<ComplianceSanctionPanelProps> = (
 
         {record.supplierResponse && (
           <div className="p-3.5 rounded-xl bg-[#EAF4EE]/60 border border-[#B7DFC7] space-y-1">
-            <span className="text-[10.5px] font-semibold tracking-[0.06em] text-[#165239] uppercase block">
+            <span className="text-[10.5px] font-medium tracking-[0.06em] text-[#165239] uppercase block">
               KOMITMEN PERBAIKAN MITRA
             </span>
             <p className="text-[12.5px] text-[#165239] leading-relaxed">
@@ -88,12 +90,13 @@ export const ComplianceSanctionPanel: React.FC<ComplianceSanctionPanelProps> = (
 
         {typeof record.inactiveDays === 'number' && (
           <div className="p-3.5 rounded-xl bg-[#FFF3D6] border border-[#FCD34D] space-y-1">
-            <span className="text-[10.5px] font-semibold tracking-[0.06em] text-[#B45309] uppercase block">
+            <span className="text-[10.5px] font-medium tracking-[0.06em] text-[#B45309] uppercase block">
               KEBIJAKAN INAKTIVITAS 30 HARI
             </span>
             <p className="text-[12.5px] text-[#B45309] leading-relaxed">
-              Produk telah inaktif selama {record.inactiveDays} hari. Sisa waktu sebelum delisting
-              permanen: {Math.max(0, 30 - record.inactiveDays)} hari lagi.
+              Produk telah inaktif selama {record.inactiveDays} hari. Otomatis nonaktif setelah 30
+              hari tanpa suplai (kecuali izin cuti resmi) — sisa waktu:{' '}
+              {Math.max(0, 30 - record.inactiveDays)} hari lagi.
             </p>
           </div>
         )}
@@ -103,9 +106,9 @@ export const ComplianceSanctionPanel: React.FC<ComplianceSanctionPanelProps> = (
         <div className="p-4 rounded-xl bg-[#FAF8F2] border border-[#EAE4D3] flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-[12px] text-[#526058]">
             <Eye className="w-4 h-4 text-[#165239] shrink-0" />
-            <span>Status Sanksi Berjalan (Mode Monitoring)</span>
+            <span>{readOnlyLabel}</span>
           </div>
-          <span className="px-3 py-1 rounded-full bg-[#165239] text-white text-[11.5px] font-semibold">
+          <span className="px-3 py-1 rounded-md bg-[#165239] text-white text-[11.5px] font-medium shrink-0">
             {record.severity}
           </span>
         </div>
@@ -133,7 +136,7 @@ export const ComplianceSanctionPanel: React.FC<ComplianceSanctionPanelProps> = (
                     }`}
                   >
                     <div>
-                      <div className="text-[13px] font-semibold leading-snug">
+                      <div className="text-[13px] font-medium leading-snug">
                         {tier.title}
                       </div>
                       <div

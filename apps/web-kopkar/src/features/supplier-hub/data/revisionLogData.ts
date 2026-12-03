@@ -197,7 +197,7 @@ export const INITIAL_UNIFIED_REVISION_LOGS: UnifiedLogItem[] = [
         date: '20 Nov 2026',
         actor: 'Tim Kurasi Koperasi',
         statusLabel: 'Disetujui & Aktif',
-        note: 'Skor uji 95/100. Kadar gula sesuai standar kantin sehat.',
+        note: 'Hasil uji sampel: OK. Kadar gula & higienitas sesuai standar kantin sehat.',
         hppSnapshot: 10500,
         priceSnapshot: 14000,
       },

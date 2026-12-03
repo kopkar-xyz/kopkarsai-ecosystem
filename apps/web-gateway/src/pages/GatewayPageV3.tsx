@@ -1,4 +1,4 @@
-import React, { useLayoutEffect, useRef } from 'react';
+﻿import React, { useLayoutEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { Clock, Home, Store } from 'lucide-react';
 import { BrandLogo } from '../components/brand/BrandLogo';
@@ -89,7 +89,7 @@ export const GatewayPageV3: React.FC = () => {
                 <BrandLogo className="w-full h-full" />
               </div>
               <span className="text-[11.5px] sm:text-[13px] font-bold tracking-[0.08em] text-[#111814] uppercase">
-                KOPKAR SAI
+                KOPKARSAI
               </span>
             </div>
 
@@ -113,7 +113,7 @@ export const GatewayPageV3: React.FC = () => {
                   Pilih Layanan Portal
                 </h1>
                 <p className="text-[12.5px] sm:text-[13px] text-[#6B7280] leading-relaxed">
-                  Masuk ke layanan Koperasi atau Marketplace KOPKAR SAI.
+                  Masuk ke layanan Koperasi atau Marketplace KOPKARSAI.
                 </p>
               </div>
 
@@ -166,7 +166,7 @@ export const GatewayPageV3: React.FC = () => {
 
           {/* Minimal Footer */}
           <footer className="v3-anim-footer relative z-10 flex items-center justify-between gap-3 text-[11.5px] text-[#6B7280] pt-2">
-            <span>© 2026 KOPKAR SAI</span>
+            <span>© 2026 KOPKARSAI</span>
             <div className="flex items-center gap-4">
               <button
                 type="button"

@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { ShieldCheck } from 'lucide-react';
 
 interface MarketplaceFooterProps {
@@ -6,7 +6,7 @@ interface MarketplaceFooterProps {
 }
 
 /**
- * MarketplaceFooter — Footer Simpel & Minimalis KopKar SAI
+ * MarketplaceFooter — Footer Simpel & Minimalis KOPKARSAI
  * Slicing 1:1 sesuai media_1795491010399_f26cf378.png.
  * 3 Kolom: Brand info, Jam layanan, Kontak + Copyright & 100% Halal badge.
  * Budget: < 200 LOC.
@@ -32,7 +32,7 @@ export const MarketplaceFooter: React.FC<MarketplaceFooterProps> = ({ isDetailOp
               </span>
             </div>
             <p className="text-xs sm:text-[13px] text-[#665E60] leading-relaxed mt-2.5 max-w-sm">
-              Jajanan pasar, roti, dan santapan harian untuk anggota KOPKAR SAI.
+              Jajanan pasar, roti, dan santapan harian untuk anggota KOPKARSAI.
             </p>
           </div>
 

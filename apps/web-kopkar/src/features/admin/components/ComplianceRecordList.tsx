@@ -25,12 +25,6 @@ const getSeverityBadgeClass = (severity: ComplianceRecord['severity']) => {
   }
 };
 
-const getSlaBadgeClass = (score: number) => {
-  if (score >= 85) return 'text-[#165239] bg-[#EAF4EE]';
-  if (score >= 75) return 'text-[#B45309] bg-[#FEF3C7]';
-  return 'text-[#B91C1C] bg-[#FEE2E2]';
-};
-
 export const ComplianceRecordList: React.FC<ComplianceRecordListProps> = ({
   records,
   activeTab,
@@ -69,71 +63,55 @@ export const ComplianceRecordList: React.FC<ComplianceRecordListProps> = ({
         </button>
       </div>
 
-      <div className="space-y-3">
+      <div className="space-y-2.5">
         {records.map((rec) => {
           const isSelected = selectedId === rec.id;
-          const slaScore = rec.slaScore ?? 85;
 
           return (
             <button
               key={rec.id}
               type="button"
               onClick={() => onSelect(rec)}
-              className={`w-full text-left p-4 rounded-xl border transition-all cursor-pointer space-y-2.5 ${
+              className={`w-full text-left p-3.5 sm:p-4 rounded-xl border transition-all cursor-pointer space-y-1.5 ${
                 isSelected
-                  ? 'bg-[#EAF4EE]/35 border-[#165239] ring-1 ring-[#165239]/20'
+                  ? 'bg-[#FAF7EE] border-[#165239] ring-1 ring-[#165239]/20'
                   : 'bg-white border-[#EAE4D3] hover:bg-[#FAF8F2]'
               }`}
             >
-              {/* Row 1: ID + Tanggal & Status + SLA */}
-              <div className="flex items-center justify-between gap-2 flex-wrap">
-                <div className="flex items-center gap-2">
-                  <span className="px-2 py-0.5 rounded-md bg-white border border-[#EAE4D3] text-[11px] font-mono text-[#526058]">
+              {/* Row 1: Kode Tiket + Nama Produk & Badge Sanksi */}
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="px-2 py-0.5 rounded-md bg-white border border-[#EAE4D3] text-[11px] font-mono font-medium text-[#18221D] shrink-0">
                     {rec.ticketId ?? 'INACT-30D'}
                   </span>
-                  <span className="text-[11px] text-[#7A867E] tabular-nums">
+                  <span className="text-[13.5px] font-medium text-[#18221D] truncate">
+                    {rec.productName ?? rec.entityName}
+                  </span>
+                </div>
+
+                <span
+                  className={`px-2.5 py-0.5 rounded-md text-[11px] font-medium shrink-0 ${getSeverityBadgeClass(
+                    rec.severity
+                  )}`}
+                >
+                  {rec.severity === 'Skorsing 7-30 Hari' ? 'Skorsing 1 Bln' : rec.severity}
+                </span>
+              </div>
+
+              {/* Row 2: Mitra + Unit & Tanggal / Inaktivitas */}
+              <div className="flex items-center justify-between gap-2 text-[11.5px]">
+                <span className="text-[#7A867E] truncate">
+                  {rec.entityName} · {rec.departmentOrUnit}
+                </span>
+                {typeof rec.inactiveDays === 'number' ? (
+                  <span className="font-medium text-[#B45309] tabular-nums shrink-0">
+                    {rec.inactiveDays} hari inaktif
+                  </span>
+                ) : (
+                  <span className="font-normal text-[#7A867E] tabular-nums shrink-0">
                     {rec.date}
                   </span>
-                </div>
-
-                <div className="flex items-center gap-1.5">
-                  <span
-                    className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium ${getSeverityBadgeClass(
-                      rec.severity
-                    )}`}
-                  >
-                    {rec.severity}
-                  </span>
-                  {typeof rec.inactiveDays === 'number' ? (
-                    <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#FEF3C7] text-[#B45309] tabular-nums">
-                      {rec.inactiveDays} hari inaktif
-                    </span>
-                  ) : (
-                    <span
-                      className={`px-2 py-0.5 rounded-full text-[11px] font-semibold tabular-nums ${getSlaBadgeClass(
-                        slaScore
-                      )}`}
-                    >
-                      SLA {slaScore}%
-                    </span>
-                  )}
-                </div>
-              </div>
-
-              {/* Row 2: Nama Produk & Mitra */}
-              <div>
-                <div className="text-[14px] font-semibold text-[#18221D] leading-snug">
-                  {rec.productName ?? rec.entityName}
-                </div>
-                <div className="text-[12px] text-[#526058] mt-0.5">
-                  {rec.entityName} · {rec.departmentOrUnit}
-                </div>
-              </div>
-
-              {/* Row 3: Ringkasan Temuan / Masalah */}
-              <div className="px-3 py-2 rounded-lg bg-[#FAF8F2] border border-[#EAE4D3]/80 text-[11.5px] text-[#526058] leading-snug line-clamp-1">
-                <span className="font-medium text-[#18221D]">Temuan:</span>{' '}
-                {rec.defectType ?? rec.issue}
+                )}
               </div>
             </button>
           );

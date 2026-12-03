@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowLeft, QrCode, X } from 'lucide-react';
 import type { KopkarOrder } from '../data/kopkarOrdersData';
+import { ModalPortal } from '../../../components/ui/ModalPortal';
 
 interface KopkarQrScanModalProps {
   isOpen: boolean;
@@ -51,8 +52,9 @@ export const KopkarQrScanModal: React.FC<KopkarQrScanModalProps> = ({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 animate-fadeIn select-none"
+    <ModalPortal>
+      <div
+        className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 animate-fadeIn select-none"
       onClick={onClose}
     >
       <div
@@ -205,6 +207,7 @@ export const KopkarQrScanModal: React.FC<KopkarQrScanModalProps> = ({
           </div>
         )}
       </div>
-    </div>
+      </div>
+    </ModalPortal>
   );
 };

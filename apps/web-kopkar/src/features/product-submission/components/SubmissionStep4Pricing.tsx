@@ -97,17 +97,19 @@ export const SubmissionStep4Pricing: React.FC<SubmissionStep4PricingProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-1.5">
             <label className="text-xs font-sans font-medium text-[#14261E] block">
-              Qty Kirim (Porsi/Unit) *
+              Qty Kirim Non-Konsinyasi (Maks. 75) *
             </label>
             <input
               type="number"
+              min={1}
+              max={75}
               value={formData.qtyKirim || ''}
-              onChange={(e) => onChange('qtyKirim', Number(e.target.value) || 0)}
+              onChange={(e) => onChange('qtyKirim', Math.min(75, Number(e.target.value) || 0))}
               placeholder="20"
               className="w-full h-10 px-3 rounded-xl bg-[#FAF7F2] border border-[#E9E2D2] text-xs font-sans text-[#14261E] focus:outline-none focus:ring-1 focus:ring-[#1F5C45]"
             />
             <span className="text-[11px] font-sans text-[#6F776F] block">
-              Volume dropping per batch
+              Maksimal 75 unit/porsi per item untuk suplai harian non-konsinyasi
             </span>
           </div>
 

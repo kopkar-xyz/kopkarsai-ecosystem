@@ -5,9 +5,11 @@ import { DigitalMemberCard } from '../../profile/components/DigitalMemberCard';
 import type { PendingMember } from '../../../types/kopkarAdmin';
 import { getMemberInitials, getMemberStatusDisplay } from './MemberCandidateList';
 import { MemberRejectPanel } from './MemberRejectPanel';
+import { ConfirmActionModal } from '../../../components/ui/ConfirmActionModal';
 
 interface MemberCandidateInspectorProps {
   member: PendingMember | null;
+  isReadOnly?: boolean;
   onClose: () => void;
   onVerify: (id: string) => void;
   onReject: (id: string, reason: string) => void;
@@ -16,15 +18,18 @@ interface MemberCandidateInspectorProps {
 
 export const MemberCandidateInspector: React.FC<MemberCandidateInspectorProps> = ({
   member,
+  isReadOnly = false,
   onClose,
   onVerify,
   onReject,
   onOpenKtpZoom,
 }) => {
   const [rejectOpen, setRejectOpen] = useState(false);
+  const [confirmVerifyOpen, setConfirmVerifyOpen] = useState(false);
 
   useEffect(() => {
     setRejectOpen(false);
+    setConfirmVerifyOpen(false);
   }, [member?.id]);
 
   if (!member) return null;
@@ -41,11 +46,11 @@ export const MemberCandidateInspector: React.FC<MemberCandidateInspectorProps> =
       closeAriaLabel="Tutup panel verifikasi"
       header={
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-[#EAF4EE] text-[#165239] text-[13px] font-semibold flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-full bg-[#EAF4EE] text-[#165239] text-[13px] font-medium flex items-center justify-center shrink-0">
             {initials}
           </div>
           <div>
-            <h3 className="text-[18px] font-semibold text-[#18221D] leading-snug">
+            <h3 className="text-[18px] font-medium text-[#18221D] leading-snug">
               {member.fullName}
             </h3>
             <p className="text-[12px] text-[#7A867E] tabular-nums">
@@ -56,7 +61,7 @@ export const MemberCandidateInspector: React.FC<MemberCandidateInspectorProps> =
       }
       footer={
         <div className="flex items-center justify-end gap-2.5">
-          {isPending ? (
+          {isPending && !isReadOnly ? (
             <>
               <button
                 type="button"
@@ -67,13 +72,10 @@ export const MemberCandidateInspector: React.FC<MemberCandidateInspectorProps> =
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  onVerify(member.id);
-                  onClose();
-                }}
+                onClick={() => setConfirmVerifyOpen(true)}
                 className="px-4 py-2 rounded-xl bg-[#165239] hover:bg-[#12422E] text-white text-[12.5px] font-medium cursor-pointer shadow-xs transition-colors"
               >
-                Loloskan ke Kepala
+                Verifikasi &amp; Loloskan
               </button>
             </>
           ) : (
@@ -93,10 +95,10 @@ export const MemberCandidateInspector: React.FC<MemberCandidateInspectorProps> =
         name={member.fullName}
         roleDescription={`${member.department} · Calon Anggota`}
         nik={member.nik}
-        subtitle="ID Karyawan KOPKAR SAI · Terdaftar HRD"
+        subtitle="ID Karyawan KOPKARSAI · Terdaftar HRD"
         statusLabel={statusDisplay.label}
-        rightMetricLabel="Payroll"
-        rightMetricValue={member.payrollConsent ? 'Setuju' : 'Pending'}
+        rightMetricLabel="UNIT PABRIK"
+        rightMetricValue={member.unit ?? 'SAI-B'}
         showControlsAndStats={false}
       />
 
@@ -113,9 +115,9 @@ export const MemberCandidateInspector: React.FC<MemberCandidateInspectorProps> =
         </div>
 
         <div className="py-3 flex items-center justify-between gap-2">
-          <span className="text-[#7A867E]">Potong Payroll</span>
+          <span className="text-[#7A867E]">Unit Lokasi Pabrik</span>
           <span className="font-medium text-[#165239]">
-            {member.payrollConsent ? 'Setuju (Rp 50rb + 25rb/bln)' : 'Belum disetujui'}
+            {member.unit ?? 'SAI-B'} · Dual-Approval
           </span>
         </div>
 
@@ -152,7 +154,7 @@ export const MemberCandidateInspector: React.FC<MemberCandidateInspectorProps> =
 
       {member.rejectionReason && (
         <div className="rounded-xl border border-[#FECACA] bg-[#FEF2F2] p-3 text-[12px] text-[#B91C1C]">
-          <span className="font-semibold">Alasan Penolakan:</span> {member.rejectionReason}
+          <span className="font-medium">Alasan Penolakan:</span> {member.rejectionReason}
         </div>
       )}
 
@@ -166,6 +168,19 @@ export const MemberCandidateInspector: React.FC<MemberCandidateInspectorProps> =
           }}
         />
       )}
+
+      <ConfirmActionModal
+        isOpen={confirmVerifyOpen}
+        title="Verifikasi & Loloskan Calon Anggota?"
+        description={`Berkas KTP & NIK atas nama ${member.fullName} (${member.nik}) akan diteruskan ke Otorisasi & SK Anggota.`}
+        confirmLabel="Ya, Verifikasi & Loloskan"
+        onConfirm={() => {
+          onVerify(member.id);
+          setConfirmVerifyOpen(false);
+          onClose();
+        }}
+        onCancel={() => setConfirmVerifyOpen(false)}
+      />
     </SlideOverDrawer>
   );
 };

@@ -4,17 +4,17 @@ import { AppLayout } from './app/layout/AppLayout';
 import { DashboardView } from './pages/DashboardView';
 import { OrdersView } from './pages/OrdersView';
 import { StoreSettingsView } from './pages/StoreSettingsView';
+import { StoManagementView } from './pages/StoManagementView';
 import { ProductsView } from './pages/ProductsView';
 import { ProductSubmissionView } from './pages/ProductSubmissionView';
 import { ProductDetailView } from './pages/ProductDetailView';
 import { FinancialView } from './pages/FinancialView';
 import { ProfileView } from './pages/ProfileView';
 import { AdminMemberVerificationView } from './pages/AdminMemberVerificationView';
-import { HeadApprovalView } from './pages/HeadApprovalView';
+import { MasterMembersView } from './pages/MasterMembersView';
 import { SupplierMonitoringView } from './pages/SupplierMonitoringView';
 import { SampleTestingScheduleView } from './pages/SampleTestingScheduleView';
 import { ProductRevisionHistoryView } from './pages/ProductRevisionHistoryView';
-import { SupplyAnalyticsView } from './pages/SupplyAnalyticsView';
 
 /**
  * App — Root View Orchestrator aplikasi KOPKAR (Portal Gateway, Login, & Registrasi berada di web-gateway).
@@ -31,6 +31,8 @@ export const App: React.FC = () => {
         return <OrdersView />;
       case '/settings':
         return <StoreSettingsView />;
+      case '/sto':
+        return <StoManagementView />;
       case '/products':
         return <ProductsView />;
       case '/products/new':
@@ -44,15 +46,15 @@ export const App: React.FC = () => {
       case '/admin/verification':
         return <AdminMemberVerificationView />;
       case '/admin/approval':
-        return <HeadApprovalView />;
+        return <AdminMemberVerificationView initialStage="head" />;
+      case '/admin/members':
+        return <MasterMembersView />;
       case '/admin/suppliers':
         return <SupplierMonitoringView />;
       case '/financial':
         return <FinancialView />;
       case '/profile':
         return <ProfileView />;
-      case '/analytics':
-        return <SupplyAnalyticsView />;
       default:
         return <DashboardView />;
     }

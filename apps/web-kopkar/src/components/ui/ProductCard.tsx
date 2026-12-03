@@ -13,7 +13,13 @@ export interface ProductItem {
   productType: ProductType;
   unit: ProductUnit;
   price: number;
+  originalPrice?: number;
+  discountPercent?: number;
+  memberDiscountPercent?: number;
+  promoQuota?: number;
   stock: number;
+  stockEtalase?: number;
+  stockIchibasai?: number;
   status?: OperationalStatus;
   productStatus?: CatalogProductStatus;
   supplier?: string;

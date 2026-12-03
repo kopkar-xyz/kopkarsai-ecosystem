@@ -1,5 +1,5 @@
-/**
- * API Client Interceptor & Fetcher for KopKar SAI.
+﻿/**
+ * API Client Interceptor & Fetcher for KOPKARSAI.
  * In production, automatically handles Authorization headers and 401 redirection.
  */
 

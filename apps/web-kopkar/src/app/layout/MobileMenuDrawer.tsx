@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+﻿import React, { useEffect } from 'react';
 import { X } from 'lucide-react';
 import { BrandLogo } from '../../components/brand/BrandLogo';
 import { useRouter, type RoutePath } from '../router';
@@ -49,7 +49,7 @@ export const MobileMenuDrawer: React.FC<MobileMenuDrawerProps> = ({ open, onClos
                 KOPKARSAI
               </div>
               <div className="text-[11px] text-white/65 leading-tight mt-0.5">
-                Ekosistem KOPKAR SAI
+                Ekosistem KOPKARSAI
               </div>
             </div>
           </div>
