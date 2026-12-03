@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { ArrowRight, Lock, LogIn, ShieldAlert } from 'lucide-react';
 import { GatewayShell } from '../components/layout/GatewayShell';
 import { GatewayAuthCard } from '../components/auth/GatewayAuthCard';
@@ -57,7 +57,7 @@ export const LoginPage: React.FC = () => {
     <GatewayShell>
       <GatewayAuthCard
         title="Login SSO Terpadu"
-        subtitle="Satu identitas NIK untuk Sistem Koperasi & Marketplace KOPKAR SAI"
+        subtitle="Satu identitas NIK untuk Sistem Koperasi & Marketplace KOPKARSAI"
         maxWidthClass="max-w-md"
         centeredHeader
       >

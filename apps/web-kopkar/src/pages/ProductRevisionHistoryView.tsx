@@ -7,6 +7,8 @@ import { INITIAL_FORM_DATA } from '../features/product-submission/hooks/useProdu
 import { useProductStore } from '../features/product-submission/context/ProductStoreContext';
 import { RevisionProductList } from '../features/supplier-hub/components/RevisionProductList';
 import { RevisionTimelineCard } from '../features/supplier-hub/components/RevisionTimelineCard';
+import { PageChangeLogCard } from '../features/audit/components/PageChangeLogCard';
+import { logAdminChange } from '../features/audit/data/adminChangeLog';
 import {
   INITIAL_UNIFIED_REVISION_LOGS,
   type LogFilterType,
@@ -20,11 +22,42 @@ export const ProductRevisionHistoryView: React.FC = () => {
   const { setSelectedProductId, setSelectedRevisionData } = useProductStore();
 
   const [items, setItems] = useState<UnifiedLogItem[]>(INITIAL_UNIFIED_REVISION_LOGS);
+  const [selectedSupplier, setSelectedSupplier] = useState<string>('ALL');
   const [filter, setFilter] = useState<LogFilterType>('Semua');
   const [search, setSearch] = useState('');
   const [drawerKey, setDrawerKey] = useState<string | null>(null);
 
-  const counts = useMemo(
+  const supplierGroups = useMemo(() => {
+    const map = new Map<
+      string,
+      { supplier: string; total: number; revisi: number; uji: number; selesai: number }
+    >();
+    items.forEach((item) => {
+      const existing = map.get(item.supplier) ?? {
+        supplier: item.supplier,
+        total: 0,
+        revisi: 0,
+        uji: 0,
+        selesai: 0,
+      };
+      existing.total += 1;
+      if (item.filterBucket === 'Perlu Revisi') existing.revisi += 1;
+      else if (item.filterBucket === 'Menunggu Uji') existing.uji += 1;
+      else existing.selesai += 1;
+      map.set(item.supplier, existing);
+    });
+    return Array.from(map.values());
+  }, [items]);
+
+  const supplierScopedItems = useMemo(
+    () =>
+      selectedSupplier === 'ALL'
+        ? items
+        : items.filter((item) => item.supplier === selectedSupplier),
+    [items, selectedSupplier]
+  );
+
+  const kpiCounts = useMemo(
     () => ({
       all: items.length,
       revisi: items.filter((i) => i.filterBucket === 'Perlu Revisi').length,
@@ -34,9 +67,19 @@ export const ProductRevisionHistoryView: React.FC = () => {
     [items]
   );
 
+  const counts = useMemo(
+    () => ({
+      all: supplierScopedItems.length,
+      revisi: supplierScopedItems.filter((i) => i.filterBucket === 'Perlu Revisi').length,
+      uji: supplierScopedItems.filter((i) => i.filterBucket === 'Menunggu Uji').length,
+      selesai: supplierScopedItems.filter((i) => i.filterBucket === 'Selesai').length,
+    }),
+    [supplierScopedItems]
+  );
+
   const filteredItems = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return items.filter((item) => {
+    return supplierScopedItems.filter((item) => {
       const matchFilter = filter === 'Semua' ? true : item.filterBucket === filter;
       const matchSearch =
         !q ||
@@ -44,13 +87,14 @@ export const ProductRevisionHistoryView: React.FC = () => {
         item.supplier.toLowerCase().includes(q);
       return matchFilter && matchSearch;
     });
-  }, [items, filter, search]);
+  }, [supplierScopedItems, filter, search]);
 
   const activeDrawerItem = drawerKey
     ? items.find((i) => i.key === drawerKey) ?? null
     : null;
 
   const handleAdvanceRevision = (key: string) => {
+    const target = items.find((i) => i.key === key);
     setItems((prev) =>
       prev.map((item) => {
         if (item.key !== key || !item.revisionStatus) return item;
@@ -67,6 +111,18 @@ export const ProductRevisionHistoryView: React.FC = () => {
         };
       })
     );
+    if (target?.revisionStatus) {
+      const nextStatus =
+        target.revisionStatus === 'Dalam Perbaikan' ? 'Siap Uji Ulang' : 'Selesai';
+      logAdminChange({
+        scope: 'samples',
+        actorName: currentUser.name,
+        actorRole: currentUser.roleLabel,
+        action: 'Update Siklus Revisi',
+        target: target.productName,
+        detail: `${target.supplier} · Status revisi diubah ke ${nextStatus}`,
+      });
+    }
   };
 
   const handleOpenRevisionForm = (item: UnifiedLogItem) => {
@@ -95,7 +151,7 @@ export const ProductRevisionHistoryView: React.FC = () => {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <KpiStatCard
           label="Perlu Revisi"
-          value={counts.revisi}
+          value={kpiCounts.revisi}
           unit="produk"
           pill="Menunggu perbaikan mitra"
           pillTone="warning"
@@ -103,7 +159,7 @@ export const ProductRevisionHistoryView: React.FC = () => {
         />
         <KpiStatCard
           label="Menunggu Uji Ulang"
-          value={counts.uji}
+          value={kpiCounts.uji}
           unit="produk"
           pill="Antrean kurasi koperasi"
           pillTone="warning"
@@ -111,22 +167,25 @@ export const ProductRevisionHistoryView: React.FC = () => {
         />
         <KpiStatCard
           label="Selesai"
-          value={counts.selesai}
+          value={kpiCounts.selesai}
           unit="produk"
           pill="Kurasi lolos & revisi tuntas"
           icon={CheckCircle2}
         />
       </div>
 
-      {/* 2. Tabel Riwayat Revisi & Versi Produk */}
+      {/* 2. Tabel Riwayat Revisi & Versi Produk (dengan Filter per Supplier) */}
       <RevisionProductList
         items={filteredItems}
         counts={counts}
         filter={filter}
         search={search}
+        suppliers={supplierGroups}
+        selectedSupplier={selectedSupplier}
         isReadOnly={isReadOnly}
         onFilterChange={setFilter}
         onSearchChange={setSearch}
+        onSupplierChange={setSelectedSupplier}
         onOpenDrawer={(item) => setDrawerKey(item.key)}
       />
 
@@ -138,6 +197,11 @@ export const ProductRevisionHistoryView: React.FC = () => {
         onAdvanceRevision={handleAdvanceRevision}
         onOpenRevisionForm={handleOpenRevisionForm}
         onSelectProduct={handleSelectProduct}
+      />
+
+      <PageChangeLogCard
+        scope="samples"
+        title="Log Perubahan Admin — Siklus Revisi Produk"
       />
     </div>
   );

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { FoodProduct, MainCategoryId, SubCategoryId, SourceFilter } from '../../../types/food';
 import { CategorySelector } from '../components/CategorySelector';
+import { BundlingPromoStrip } from '../components/BundlingPromoStrip';
 import { FoodProductCard } from '../components/FoodProductCard';
 import { MenuDetailCard } from '../components/MenuDetailCard';
 
@@ -62,6 +63,13 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
         allProducts={allProducts.length > 0 ? allProducts : items}
         sourceFilter={sourceFilter}
         onSelectSourceFilter={setSourceFilter}
+      />
+
+      <BundlingPromoStrip
+        allProducts={allProducts.length > 0 ? allProducts : items}
+        selectedId={selectedItem?.id}
+        onSelectBundle={onSelectItem}
+        onOrderBundle={onOrderNow}
       />
 
       {/* 2. Dual-Pane Layout: Grid Produk + Panel Detail */}

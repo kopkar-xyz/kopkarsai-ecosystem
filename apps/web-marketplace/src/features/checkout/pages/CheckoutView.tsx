@@ -28,8 +28,10 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
   const [step, setStep] = useState<'DELIVERY' | 'PAYMENT'>('DELIVERY');
   const [deliveryMethod, setDeliveryMethod] = useState<DeliveryMethod>('PICKUP_KANTIN');
   const [deskLocation, setDeskLocation] = useState('');
+  const [poPickupDate, setPoPickupDate] = useState(() => new Date(Date.now() + 86400000).toISOString().slice(0, 10));
+  const [confirmSubmitOpen, setConfirmSubmitOpen] = useState(false);
   const [isGaPriority, setIsGaPriority] = useState(false);
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('TRANSFER_MANDIRI');
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('QRIS_MANDIRI');
   const [proofImage, setProofImage] = useState<string | undefined>(undefined);
   const [customerName, setCustomerName] = useState(currentUser?.name || 'Budi Santoso');
   const [customerNik, setCustomerNik] = useState(currentUser?.nik || 'SAI-2021-PR08');
@@ -44,11 +46,14 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
     if (currentUser) {
       setCustomerName(currentUser.name);
       setCustomerNik(currentUser.nik);
-      setDepartment(currentUser.department || 'Unit KOPKAR SAI');
+      setDepartment(currentUser.department || 'Unit KOPKARSAI');
       if (currentUser.role !== 'GA') setIsGaPriority(false);
     }
   }, [currentUser]);
 
+  const hasPoItems = cart.some(
+    (c) => c.product.deliveryType === 'PO_H1' || c.quantity > 30
+  );
   const totalAmount = cart.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
 
   const handleProcessOrder = () => {
@@ -61,6 +66,7 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
       department,
       deliveryMethod,
       deliveryLocationNote: deliveryMethod === 'MEJA_KERJA' ? (deskLocation.trim() || undefined) : undefined,
+      poPickupDate: hasPoItems ? poPickupDate : undefined,
       isGaPriority,
       paymentMethod,
       status: 'MENUNGGU_CHECKLIST',
@@ -72,12 +78,16 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
         price: c.product.price,
         quantity: c.quantity,
         image: c.product.image,
-        deliveryType: c.product.deliveryType || (c.product.category === 'siap-santap' ? 'PO_H1' : 'SAME_DAY'),
+        deliveryType:
+          c.quantity > 30 || c.product.deliveryType === 'PO_H1' || c.product.category === 'siap-santap'
+            ? 'PO_H1'
+            : 'SAME_DAY',
         isChecked: false,
       })),
       totalAmount,
       qrCodeToken: `SAI-QR-${Math.floor(1000 + Math.random() * 9000)}`,
     };
+    setConfirmSubmitOpen(false);
     onSubmitOrder(newOrder);
   };
 
@@ -127,6 +137,9 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
               onChangeDeliveryMethod={setDeliveryMethod}
               deskLocation={deskLocation}
               onChangeDeskLocation={setDeskLocation}
+              hasPoItems={hasPoItems}
+              poPickupDate={poPickupDate}
+              onChangePoPickupDate={setPoPickupDate}
               isGaRole={currentUser?.role === 'GA'}
               isGaPriority={isGaPriority}
               onToggleGaPriority={setIsGaPriority}
@@ -138,7 +151,6 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
               onChangePaymentMethod={setPaymentMethod}
               proofImage={proofImage}
               onUploadProof={setProofImage}
-              customerNik={customerNik}
             />
           )}
         </div>
@@ -148,11 +160,37 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
             cart={cart}
             totalAmount={totalAmount}
             step={step}
-            onSubmit={step === 'DELIVERY' ? () => setStep('PAYMENT') : handleProcessOrder}
-            isSubmitDisabled={step === 'PAYMENT' && paymentMethod !== 'PAYROLL_DEDUCTION' && !proofImage}
+            onSubmit={step === 'DELIVERY' ? () => setStep('PAYMENT') : () => setConfirmSubmitOpen(true)}
+            isSubmitDisabled={step === 'PAYMENT' && !proofImage}
           />
         </div>
       </div>
+
+      {confirmSubmitOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4" onClick={() => setConfirmSubmitOpen(false)}>
+          <div onClick={(e) => e.stopPropagation()} className="w-full max-w-md rounded-2xl bg-white border border-[#EAE3D5] p-5 shadow-2xl space-y-4">
+            <div>
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#83273B]">Konfirmasi Pesanan</span>
+              <h3 className="text-[17px] font-bold text-[#1A1615] mt-1">
+                {paymentMethod === 'TRANSFER_MANDIRI'
+                  ? 'Kirim Pesanan & Bukti Transfer?'
+                  : 'Kirim Pesanan & Bukti QRIS?'}
+              </h3>
+              <p className="text-xs text-[#665E60] mt-1.5 leading-relaxed">
+                Total tagihan <strong>Rp {totalAmount.toLocaleString('id-ID')}</strong> atas nama <strong>{customerName}</strong> ({customerNik}) akan diteruskan ke kasir koperasi.
+              </p>
+            </div>
+            <div className="flex justify-end gap-2 pt-2 border-t border-[#EAE3D5]">
+              <button type="button" onClick={() => setConfirmSubmitOpen(false)} className="px-4 py-2 rounded-xl border border-[#EAE3D5] text-xs font-medium cursor-pointer">
+                Cek Ulang
+              </button>
+              <button type="button" onClick={handleProcessOrder} className="px-4 py-2 rounded-xl bg-[#83273B] text-white text-xs font-semibold cursor-pointer">
+                Ya, Kirim Pesanan
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

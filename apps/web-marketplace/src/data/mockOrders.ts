@@ -11,7 +11,7 @@ export const INITIAL_ORDERS: Order[] = [
     deliveryMethod: 'MEJA_KERJA',
     deliveryLocationNote: 'Ruang Rapat Utama Lantai 2 (Sesi Rapat Manajemen)',
     isGaPriority: true,
-    paymentMethod: 'PAYROLL_DEDUCTION',
+    paymentMethod: 'QRIS_MANDIRI',
     status: 'MENUNGGU_CHECKLIST',
     items: [
       {
@@ -140,7 +140,7 @@ export const INITIAL_ORDERS: Order[] = [
     deliveryMethod: 'PICKUP_KANTIN',
     deliveryLocationNote: 'Counter Lantai 2',
     isGaPriority: false,
-    paymentMethod: 'PAYROLL_DEDUCTION',
+    paymentMethod: 'QRIS_MANDIRI',
     status: 'SELESAI',
     items: [
       {

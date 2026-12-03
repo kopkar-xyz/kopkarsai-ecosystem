@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowLeft, UserPlus } from 'lucide-react';
+import { ArrowLeft, Search, UserPlus } from 'lucide-react';
 import { GatewayShell } from '../components/layout/GatewayShell';
 import { GatewayAuthCard } from '../components/auth/GatewayAuthCard';
 import { RegisterKtpAndTerms } from '../components/auth/RegisterKtpAndTerms';
@@ -27,6 +27,14 @@ export const RegisterPage: React.FC = () => {
   const [ktpFileName, setKtpFileName] = useState<string | null>(null);
   const [fileError, setFileError] = useState<string>('');
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [showStatusCheck, setShowStatusCheck] = useState(false);
+  const [lookupNik, setLookupNik] = useState('');
+  const [lookupResult, setLookupResult] = useState<{
+    nik: string;
+    fullName: string;
+    stageStatus: string;
+    rejectionReason?: string;
+  } | null | 'NOT_FOUND'>(null);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -48,7 +56,54 @@ export const RegisterPage: React.FC = () => {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.nik || !formData.fullName || !ktpFileName || !formData.agreed) return;
+    try {
+      const key = 'kopkar_member_registrations_v1';
+      const raw = localStorage.getItem(key);
+      const list = raw ? (JSON.parse(raw) as Array<{ nik: string; [key: string]: unknown }>) : [];
+      const normalizedNik = formData.nik.trim().toUpperCase();
+      if (list.some((item) => item.nik.toUpperCase() === normalizedNik)) {
+        setFileError(`NIK ${normalizedNik} sudah terdaftar dalam antrean verifikasi.`);
+        return;
+      }
+      list.unshift({
+        id: `reg-${Date.now()}`,
+        nik: normalizedNik,
+        fullName: formData.fullName.trim(),
+        department: formData.division,
+        unit: formData.division.includes('SAI T') ? 'SAI-T' : 'SAI-B',
+        whatsapp: formData.whatsapp.trim(),
+        email: formData.email.trim(),
+        ktpFileName,
+        stageStatus: 'PENDING_ADMIN_VERIFICATION',
+        status: 'Menunggu',
+        submittedAt: new Date().toLocaleDateString('id-ID'),
+      });
+      localStorage.setItem(key, JSON.stringify(list));
+    } catch {
+      // ignore storage errors
+    }
     setIsSubmitted(true);
+  };
+
+  const handleLookupNik = (e: React.FormEvent) => {
+    e.preventDefault();
+    const target = lookupNik.trim().toUpperCase();
+    if (!target) return;
+    try {
+      const raw = localStorage.getItem('kopkar_member_registrations_v1');
+      const list = raw
+        ? (JSON.parse(raw) as Array<{
+            nik: string;
+            fullName: string;
+            stageStatus: string;
+            rejectionReason?: string;
+          }>)
+        : [];
+      const found = list.find((item) => item.nik.toUpperCase() === target);
+      setLookupResult(found ?? 'NOT_FOUND');
+    } catch {
+      setLookupResult('NOT_FOUND');
+    }
   };
 
   if (isSubmitted) {
@@ -77,14 +132,66 @@ export const RegisterPage: React.FC = () => {
     <GatewayShell>
       <GatewayAuthCard
         title="Registrasi Mandiri Anggota Karyawan"
-        subtitle="Formulir pendaftaran resmi KOPKAR SAI (KK-SCR-002)"
+        subtitle="Formulir pendaftaran resmi KOPKARSAI (KK-SCR-002)"
         maxWidthClass="max-w-2xl"
       >
+        <div className="mb-4 pb-3 border-b border-[#EAE4D3]/70 flex flex-wrap items-center justify-between gap-2">
+          <span className="text-xs text-[#526058]">
+            Sudah pernah mendaftar sebelumnya?
+          </span>
+          <button
+            type="button"
+            onClick={() => setShowStatusCheck((v) => !v)}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FAF8F2] hover:bg-[#EAF4EE] border border-[#EAE4D3] text-xs font-semibold text-[#165239] cursor-pointer"
+          >
+            <Search className="w-3.5 h-3.5" />
+            <span>{showStatusCheck ? 'Tutup Cek Status' : 'Cek Status Pendaftaran (NIK)'}</span>
+          </button>
+        </div>
+
+        {showStatusCheck && (
+          <form onSubmit={handleLookupNik} className="mb-5 p-3.5 rounded-xl bg-[#FAF8F2] border border-[#EAE4D3] space-y-2.5">
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={lookupNik}
+                onChange={(e) => setLookupNik(e.target.value)}
+                placeholder="Masukkan NIK Anda (cth: SAI-2026-001)"
+                className="flex-1 h-9 px-3 rounded-xl bg-white border border-[#EAE4D3] text-xs text-[#18221D] focus:outline-none focus:border-[#165239]"
+              />
+              <button
+                type="submit"
+                className="px-4 h-9 rounded-xl bg-[#165239] text-white text-xs font-semibold cursor-pointer"
+              >
+                Cek Status
+              </button>
+            </div>
+            {lookupResult === 'NOT_FOUND' && (
+              <p className="text-xs text-[#B45309]">
+                NIK tidak ditemukan di antrean pendaftaran lokal. Silakan daftar baru atau hubungi Admin Koperasi.
+              </p>
+            )}
+            {lookupResult && lookupResult !== 'NOT_FOUND' && (
+              <div className="p-2.5 rounded-lg bg-white border border-[#EAE4D3] text-xs space-y-1">
+                <div className="font-semibold text-[#18221D]">
+                  {lookupResult.fullName} ({lookupResult.nik})
+                </div>
+                <div className="text-[#165239] font-medium">
+                  Status: {lookupResult.stageStatus}
+                </div>
+                {lookupResult.rejectionReason && (
+                  <div className="text-[#B91C1C]">Catatan: {lookupResult.rejectionReason}</div>
+                )}
+              </div>
+            )}
+          </form>
+        )}
+
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
               <label className="block text-xs font-semibold text-[#18221D] mb-1.5">
-                NIK Anggota KOPKAR SAI *
+                NIK Anggota KOPKARSAI *
               </label>
               <input
                 type="text"

@@ -5,16 +5,18 @@ import type { ExecutiveApproval } from '../../../types/kopkarAdmin';
 
 interface HeadApprovalSkModalProps {
   approval: ExecutiveApproval | null;
+  isReadOnly?: boolean;
   onClose: () => void;
   onConfirmApprove: (app: ExecutiveApproval) => void;
   onReject: (id: string) => void;
 }
 
 /**
- * HeadApprovalSkModal — Right Slide-Over Drawer for Kepala Koperasi final decision.
+ * HeadApprovalSkModal — Right Slide-Over Drawer for SK & Supply Authorization.
  */
 export const HeadApprovalSkModal: React.FC<HeadApprovalSkModalProps> = ({
   approval,
+  isReadOnly = false,
   onClose,
   onConfirmApprove,
   onReject,
@@ -34,10 +36,10 @@ export const HeadApprovalSkModal: React.FC<HeadApprovalSkModalProps> = ({
       closeAriaLabel="Tutup panel tinjauan"
       header={
         <div>
-          <span className="text-[11px] font-semibold tracking-[0.08em] text-[#165239] uppercase">
+          <span className="text-[11px] font-medium tracking-[0.08em] text-[#165239] uppercase">
             {eyebrow}
           </span>
-          <h3 className="text-[19px] font-semibold text-[#18221D] mt-1 leading-snug">
+          <h3 className="text-[19px] font-medium text-[#18221D] mt-1 leading-snug">
             {drawerTitle}
           </h3>
           <p className="text-[12px] text-[#7A867E] mt-1 tabular-nums">
@@ -47,7 +49,7 @@ export const HeadApprovalSkModal: React.FC<HeadApprovalSkModalProps> = ({
       }
       footer={
         <div className="flex items-center justify-end gap-2.5">
-          {isPending ? (
+          {isPending && !isReadOnly ? (
             <>
               <button
                 type="button"
@@ -137,7 +139,7 @@ export const HeadApprovalSkModal: React.FC<HeadApprovalSkModalProps> = ({
 
       {/* Verification & Risk Note */}
       <div className="rounded-2xl border border-[#EAE4D3] bg-[#FAF8F2] p-4 space-y-1.5">
-        <span className="text-[11px] font-semibold tracking-[0.06em] text-[#7A867E] uppercase block">
+        <span className="text-[11px] font-medium tracking-[0.06em] text-[#7A867E] uppercase block">
           CATATAN VERIFIKASI &amp; RISIKO
         </span>
         {approval.verifierNote && (

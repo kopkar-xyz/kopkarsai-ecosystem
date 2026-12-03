@@ -15,6 +15,9 @@ export const INITIAL_SAMPLES: SampleTest[] = [
     status: 'Menunggu Uji',
     stageBadge: 'IN_TESTING',
     financialMarginPct: 22,
+    costPrice: 19500,
+    sellingPrice: 25000,
+    qtyBatch: 30,
     checklist: { rasa: true, kemasan: true, suhu: true, porsi: false },
   },
   {
@@ -31,6 +34,9 @@ export const INITIAL_SAMPLES: SampleTest[] = [
     status: 'Menunggu Uji',
     stageBadge: 'SCHEDULED',
     financialMarginPct: 25,
+    costPrice: 12000,
+    sellingPrice: 16000,
+    qtyBatch: 40,
     checklist: { rasa: true, kemasan: true, suhu: false, porsi: true },
   },
   {
@@ -44,11 +50,10 @@ export const INITIAL_SAMPLES: SampleTest[] = [
     testDateLabel: 'Kamis, 19 Nov',
     announcementDateLabel: 'Jumat, 20 Nov',
     image: '/images/products/menu_roti_gandum_1795520432589.jpg',
-    status: 'Lulus',
+    status: 'OK',
     stageBadge: 'APPROVED',
     financialMarginPct: 25,
-    score: 95,
-    inspectorNote: 'Tekstur lembut, kemasan higienis, margin HPP 25%.',
+    inspectorNote: 'OK — Tekstur lembut, kemasan higienis, margin HPP 25%.',
     checklist: { rasa: true, kemasan: true, suhu: true, porsi: true },
   },
 ];

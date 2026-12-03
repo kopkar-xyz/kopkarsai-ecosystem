@@ -1,163 +1,133 @@
 import React from 'react';
-import { Power, Star } from 'lucide-react';
+import { Power, Star, Store } from 'lucide-react';
 import type { CatalogProductStatus } from '../../../components/ui/ProductCard';
 import { formatCurrencyIDR } from '../../../lib/utils';
 
 interface ProductDetailHeroCardProps {
-  name?: string;
-  categoryTag?: string;
-  badgeStatus?: string;
-  partnerSubtitle?: string;
-  price?: number;
-  stock?: string;
-  rating?: string;
-  quota?: string;
-  productStatus?: CatalogProductStatus;
+  name: string;
+  categoryTag: string;
+  supplierName: string;
+  price: number;
+  hpp: number;
+  stockLabel: string;
+  stockSublabel: string;
+  ratingLabel: string;
+  reviewCountLabel: string;
+  productStatus: CatalogProductStatus;
   isReadOnly?: boolean;
   image?: string;
   onToggleActive?: () => void;
 }
 
+const FALLBACK_IMAGE =
+  'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600&auto=format&fit=crop&q=80';
+
 export const ProductDetailHeroCard: React.FC<ProductDetailHeroCardProps> = ({
-  name = 'Nasi Kotak Ayam Bakar Madu',
-  categoryTag = 'Makanan Berat · Buat Sendiri · Pabrik SAI-B · v2.0',
-  badgeStatus = 'Disetujui & Aktif',
-  partnerSubtitle = 'Mitra: Dapur Oishi Mitra · Halal ID321100184920 · P-IRT 205327501',
-  price = 25000,
-  stock = '42 porsi',
-  rating = '4.9 / 5.0',
-  quota = '30 porsi/batch',
-  productStatus = 'AKTIF',
+  name,
+  categoryTag,
+  supplierName,
+  price,
+  hpp,
+  stockLabel,
+  stockSublabel,
+  ratingLabel,
+  reviewCountLabel,
+  productStatus,
   isReadOnly = false,
-  image = 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600&auto=format&fit=crop&q=80',
+  image,
   onToggleActive,
 }) => {
   const isActive = productStatus === 'AKTIF';
   const isCuration = productStatus === 'KURASI';
 
+  const statusBadge = isActive
+    ? { label: 'Aktif Etalase', cls: 'bg-[#EAF4EE] border-[#B7DFC7] text-[#15803D]' }
+    : isCuration
+      ? { label: 'Proses Kurasi', cls: 'bg-[#FEF3C7] border-[#FDE68A] text-[#B45309]' }
+      : { label: 'Nonaktif', cls: 'bg-[#FEE2E2] border-[#FCA5A5] text-[#B91C1C]' };
+
   return (
-    <div className="bg-white border border-[#EAE4D3] rounded-2xl p-4 sm:p-6 select-none">
-      <div className="flex flex-col md:flex-row gap-5 lg:gap-6 items-stretch">
-        <div className="relative w-full md:w-[270px] h-[180px] md:h-auto rounded-xl overflow-hidden bg-[#F5F0E2] border border-[#EAE4D3] shrink-0">
+    <div className="bg-white border border-[#EAE4D3] rounded-2xl p-4 sm:p-5 shadow-2xs select-none">
+      <div className="flex flex-col md:flex-row gap-5 items-stretch">
+        <div className="w-full md:w-[240px] aspect-[4/3] rounded-xl overflow-hidden bg-[#FAF8F2] border border-[#EAE4D3] shrink-0">
           <img
-            src={image}
+            src={image || FALLBACK_IMAGE}
             alt={name}
-            className={`w-full h-full md:absolute md:inset-0 object-cover ${
-              isActive ? '' : 'opacity-80 grayscale-[20%]'
-            }`}
+            className={`w-full h-full object-cover ${isActive ? '' : 'opacity-80 grayscale-[25%]'}`}
             loading="lazy"
           />
-          {!isActive && (
-            <span
-              className={`absolute bottom-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold shadow-2xs border ${
-                isCuration
-                  ? 'bg-[#FEF3C7]/95 border-[#F59E0B]/35 text-[#B45309]'
-                  : 'bg-[#F1EFEA]/95 border-[#CFC7B4] text-[#526058]'
-              }`}
-            >
-              {isCuration ? 'Proses Kurasi' : 'Nonaktif Sementara'}
-            </span>
-          )}
         </div>
 
         <div className="flex-1 flex flex-col justify-between space-y-3.5 min-w-0">
           <div>
             <div className="flex items-center justify-between gap-2 flex-wrap">
-              <span className="text-[12px] text-[#7A867E]">{categoryTag}</span>
+              <span className="text-[11.5px] font-normal text-[#7A867E]">{categoryTag}</span>
               <span
-                className={`px-3 py-1 rounded-full text-[11.5px] font-semibold ${
-                  isActive
-                    ? 'bg-[#EAF4EE] text-[#165239]'
-                    : isCuration
-                      ? 'bg-[#FEF3C7] text-[#B45309]'
-                      : 'bg-[#F1EFEA] text-[#526058]'
-                }`}
+                className={`px-2.5 py-0.5 rounded-lg border text-[11px] font-medium ${statusBadge.cls}`}
               >
-                {badgeStatus}
+                {statusBadge.label}
               </span>
             </div>
 
-            <h2 className="font-geist font-semibold text-[22px] sm:text-[26px] tracking-[-0.02em] leading-tight text-[#18221D] mt-1">
+            <h2 className="text-[20px] sm:text-[22px] font-medium text-[#18221D] leading-snug mt-1">
               {name}
             </h2>
-            <p className="text-[12.5px] text-[#526058] mt-1">{partnerSubtitle}</p>
+
+            <div className="flex items-center gap-1.5 text-[12px] text-[#526058] mt-1">
+              <Store className="w-3.5 h-3.5 text-[#165239] shrink-0" />
+              <span>{supplierName}</span>
+            </div>
           </div>
 
           <div className="rounded-xl bg-[#FAF8F2] border border-[#EAE4D3] grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#EAE4D3]">
-            <div className="px-4 py-3">
+            <div className="px-3.5 py-2.5">
               <span className="text-[11px] text-[#7A867E] block">Harga Etalase</span>
-              <span className="text-[15px] font-semibold text-[#165239] block mt-0.5 tabular-nums">
+              <span className="text-[15px] font-medium text-[#165239] block mt-0.5 tabular-nums">
                 {formatCurrencyIDR(price)}
               </span>
             </div>
-            <div className="px-4 py-3">
-              <span className="text-[11px] text-[#7A867E] block">Stok Tersedia</span>
-              <span className="text-[15px] font-semibold text-[#18221D] block mt-0.5 tabular-nums">
-                {stock}
+            <div className="px-3.5 py-2.5">
+              <span className="text-[11px] text-[#7A867E] block">HPP Mitra</span>
+              <span className="text-[15px] font-medium text-[#18221D] block mt-0.5 tabular-nums">
+                {formatCurrencyIDR(hpp)}
               </span>
             </div>
-            <div className="px-4 py-3">
-              <span className="text-[11px] text-[#7A867E] block">Rating Anggota</span>
-              <div className="flex items-center gap-1 mt-0.5 text-[#18221D] font-semibold text-[15px] tabular-nums">
-                <Star size={13} className="fill-[#18221D] text-[#18221D]" />
-                <span>{rating}</span>
+            <div className="px-3.5 py-2.5">
+              <span className="text-[11px] text-[#7A867E] block">Stok (STO)</span>
+              <span className="text-[15px] font-medium text-[#18221D] block mt-0.5 tabular-nums">
+                {stockLabel}
+              </span>
+              <span className="text-[10.5px] text-[#7A867E] block">{stockSublabel}</span>
+            </div>
+            <div className="px-3.5 py-2.5">
+              <span className="text-[11px] text-[#7A867E] block">Rating Pembeli</span>
+              <div className="flex items-center gap-1 mt-0.5 text-[#18221D] font-medium text-[15px] tabular-nums">
+                <Star size={13} className="fill-[#F2C94C] text-[#F2C94C]" />
+                <span>{ratingLabel}</span>
               </div>
-            </div>
-            <div className="px-4 py-3">
-              <span className="text-[11px] text-[#7A867E] block">Kuota Dropping</span>
-              <span className="text-[15px] font-semibold text-[#18221D] block mt-0.5 tabular-nums">
-                {quota}
-              </span>
+              <span className="text-[10.5px] text-[#7A867E] block">{reviewCountLabel}</span>
             </div>
           </div>
 
-          <div
-            className={`p-3.5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
-              isCuration
-                ? 'bg-[#FEF3C7]/45 border-[#F59E0B]/30'
-                : 'bg-[#FAF8F2] border-[#EAE4D3]'
-            }`}
-          >
-            <div className="flex items-center gap-3">
-              <div
-                className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
-                  isActive
-                    ? 'bg-[#EAF4EE] text-[#165239]'
-                    : isCuration
-                      ? 'bg-[#FEF3C7] text-[#B45309]'
-                      : 'bg-[#ECEAE3] text-[#526058]'
-                }`}
-              >
-                <Power size={15} />
-              </div>
-              <div>
-                <span className="font-semibold text-[12.5px] text-[#18221D] block">
-                  {isCuration
-                    ? 'Status Kurasi Awal (Belum Lolos Seleksi)'
-                    : isActive
-                      ? 'Kendali Etalase: Aktif di Marketplace'
-                      : 'Kendali Etalase: Nonaktif Sementara'}
-                </span>
-                <span className="text-[11.5px] text-[#7A867E] block">
-                  {isCuration
-                    ? 'Kurasi hanya dilakukan 1x saat pengajuan awal sebelum produk dapat dijual.'
-                    : isActive
-                      ? 'Produk tampil di etalase belanja karyawan dan kasir toko.'
-                      : 'Produk sudah lolos kurasi dan disembunyikan sementara oleh mitra/admin.'}
+          {!isReadOnly && !isCuration && (
+            <div className="px-3.5 py-2.5 rounded-xl bg-[#FAF8F2] border border-[#EAE4D3] flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-[12px] text-[#526058]">
+                <Power className="w-3.5 h-3.5 text-[#165239]" />
+                <span>
+                  {isActive
+                    ? 'Produk aktif tampil di Marketplace & kasir toko.'
+                    : 'Produk disembunyikan sementara dari etalase.'}
                 </span>
               </div>
-            </div>
-
-            {!isReadOnly && !isCuration && (
               <button
                 type="button"
                 onClick={onToggleActive}
-                className="px-3.5 py-1.5 rounded-xl border border-[#EAE4D3] bg-white text-[12px] font-semibold text-[#18221D] hover:bg-[#FAF7EE] transition-colors cursor-pointer shrink-0 self-start sm:self-auto"
+                className="px-3 py-1.5 rounded-xl border border-[#EAE4D3] bg-white hover:bg-[#FAF7EE] text-[11.5px] font-medium text-[#18221D] cursor-pointer transition-colors"
               >
                 {isActive ? 'Nonaktifkan Produk' : 'Aktifkan Produk'}
               </button>
-            )}
-          </div>
+            </div>
+          )}
         </div>
       </div>
     </div>

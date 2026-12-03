@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { X } from 'lucide-react';
+import { ChevronDown, ChevronUp, X } from 'lucide-react';
 import { FoodProduct } from '../../../types/food';
+import { loadProductReviews } from '../../../data/productReviews';
 
 interface MenuDetailCardProps {
   product: FoodProduct;
@@ -26,7 +27,9 @@ export const MenuDetailCard: React.FC<MenuDetailCardProps> = ({
   isLoading = false,
 }) => {
   const [qty, setQty] = useState(1);
+  const [showReviews, setShowReviews] = useState(false);
   const isPO = product.source === 'SUPPLIER_ACC' || product.deliveryType === 'PO_H1';
+  const reviews = loadProductReviews(product.id, product.name);
 
   const ingredientsList = product.ingredients
     ? product.ingredients.split(',').slice(0, 4).map((i) => i.trim())
@@ -36,12 +39,12 @@ export const MenuDetailCard: React.FC<MenuDetailCardProps> = ({
 
   return (
     <article
-      className="w-full max-w-[390px] max-h-[85vh] lg:max-h-[calc(100vh-120px)] flex flex-col bg-white rounded-3xl overflow-hidden shadow-xl border border-[#EAE3D5] text-[#1A1615] relative select-none animate-fadeIn"
+      className="w-full max-w-[390px] max-h-[88vh] lg:max-h-none flex flex-col bg-white rounded-3xl overflow-hidden shadow-xl border border-[#EAE3D5] text-[#1A1615] relative select-none animate-fadeIn"
       aria-label={`Detail menu ${product.name}`}
       onClick={(e) => e.stopPropagation()}
     >
       {/* 1. Photo Header with Discount Badge & Close Button */}
-      <div className="relative h-[230px] sm:h-[250px] w-full bg-[#FAF6F0] overflow-hidden shrink-0" role="img" aria-label={product.name}>
+      <div className="relative h-[180px] sm:h-[195px] w-full bg-[#FAF6F0] overflow-hidden shrink-0" role="img" aria-label={product.name}>
         <img src={product.image} alt={product.name} className="w-full h-full object-cover" />
 
         {product.discountBadge && (
@@ -62,7 +65,7 @@ export const MenuDetailCard: React.FC<MenuDetailCardProps> = ({
 
       {/* 2. Body Details: Title, Kanji, Rating & Review, Info Rows, Description, Komposisi */}
       <div className="px-5 sm:px-6 pt-4 sm:pt-5 pb-3 overflow-y-auto flex-1">
-        <h1 className="font-heading font-semibold text-2xl text-[#83273B] leading-tight tracking-tight">
+        <h1 className="font-brush font-normal text-2xl text-[#83273B] leading-tight tracking-tight">
           {product.name}
         </h1>
         {product.kanjiName && (
@@ -73,34 +76,65 @@ export const MenuDetailCard: React.FC<MenuDetailCardProps> = ({
         <div className="flex items-center gap-1.5 mt-2 text-xs text-[#1A1615]">
           <span className="text-[#E5A812] font-bold">★</span>
           <b className="font-bold tabular-nums">{product.rating}</b>
-          <span className="text-[#665E60]">({product.ratingCount || '820 ulasan'})</span>
+          <button
+            type="button"
+            onClick={() => setShowReviews((v) => !v)}
+            className="text-[#83273B] hover:underline font-medium inline-flex items-center gap-0.5 cursor-pointer"
+          >
+            <span>({product.ratingCount || `${reviews.length} ulasan`})</span>
+            {showReviews ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+          </button>
           <span className="text-[#2E6B4F] font-semibold ml-3">{product.soldCount || '2RB+ terjual'}</span>
         </div>
 
-        {/* Two-Row Information Table: Sumber & Ketersediaan */}
+        {showReviews && (
+          <div className="mt-3 p-3 rounded-2xl bg-[#FAF6F0] border border-[#EAE3D5] space-y-2.5 text-xs animate-fadeIn">
+            <div className="font-semibold text-[#83273B] text-[11.5px]">
+              Ulasan Pembeli ({reviews.length})
+            </div>
+            {reviews.length === 0 ? (
+              <p className="text-[11px] text-[#665E60]">Belum ada ulasan tertulis untuk produk ini.</p>
+            ) : (
+              reviews.map((rev) => (
+                <div key={rev.id} className="bg-white rounded-xl p-2.5 border border-[#EAE3D5] space-y-1">
+                  <div className="flex items-center justify-between text-[11px]">
+                    <span className="font-semibold text-[#1A1615]">{rev.authorName}</span>
+                    <span className="text-[#E5A812] font-bold">{'★'.repeat(rev.rating)}</span>
+                  </div>
+                  <p className="text-[11px] text-[#5C4C43] leading-relaxed">{rev.comment}</p>
+                </div>
+              ))
+            )}
+          </div>
+        )}
+
+        {/* Info Rows: Sumber & Ketersediaan */}
         <div className="border-y border-[#EAE3D5] py-3 my-3.5 space-y-2 text-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-[#8C827A]">Sumber</span>
+          <div className="flex items-start justify-between gap-3">
+            <span className="text-[#8C827A] shrink-0">Sumber</span>
             <span className="text-[#1A1615] font-medium text-right">
               {isPO
-                ? `${product.supplierName || 'Mitra UMKM Bu Sri'}, Pre-Order H-1`
-                : 'Toko fisik, siap diambil hari ini'}
+                ? `${product.supplierName || 'Mitra UMKM'}, PO H-1`
+                : 'Toko fisik · Siap hari ini'}
             </span>
           </div>
-          <div className="flex items-center justify-between">
-            <span className="text-[#8C827A]">Ketersediaan</span>
+          <div className="flex items-start justify-between gap-3">
+            <span className="text-[#8C827A] shrink-0">Stok Online</span>
             <span className="text-[#1A1615] font-medium text-right">
-              {product.stock !== undefined && product.stock > 0
-                ? `${product.stock} pcs siap diambil hari ini`
+              {(product.stockIchibasai ?? product.stock ?? 0) > 0
+                ? `${product.stockIchibasai ?? product.stock} pcs tersedia`
                 : 'Stok -'}
             </span>
           </div>
+          {product.stockEtalase !== undefined && (
+            <div className="flex items-start justify-between gap-3">
+              <span className="text-[#8C827A] shrink-0">Stok Etalase</span>
+              <span className="text-[#5C4C43] font-medium text-right">
+                {product.stockEtalase} pcs di rak gerai
+              </span>
+            </div>
+          )}
         </div>
-
-        {/* Description */}
-        <p className="text-xs leading-relaxed text-[#4A4244] mb-4">
-          {product.fullDescription || product.description}
-        </p>
 
         {/* Komposisi Alami */}
         <h2 className="text-xs font-bold text-[#83273B] mb-2">Komposisi alami</h2>
@@ -119,7 +153,7 @@ export const MenuDetailCard: React.FC<MenuDetailCardProps> = ({
       {/* 3. Footer Action Bar (Price & Order CTA) */}
       <div className="bg-[#FAF6F0] border-t border-[#EAE3D5] p-4 sm:p-5 shrink-0">
         <div className="flex items-center gap-2 mb-3">
-          <span className="font-heading font-semibold text-2xl text-[#83273B] leading-none tabular-nums">
+          <span className="font-brush font-normal text-2xl text-[#83273B] leading-none tabular-nums">
             {formatPrice(product.price)}
           </span>
           {product.originalPrice && (

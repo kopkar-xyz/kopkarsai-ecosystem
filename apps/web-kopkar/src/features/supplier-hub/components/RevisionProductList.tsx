@@ -12,9 +12,12 @@ interface RevisionProductListProps {
   counts: { all: number; revisi: number; uji: number; selesai: number };
   filter: LogFilterType;
   search: string;
+  suppliers?: Array<{ supplier: string; total: number }>;
+  selectedSupplier?: string;
   isReadOnly?: boolean;
   onFilterChange: (f: LogFilterType) => void;
   onSearchChange: (q: string) => void;
+  onSupplierChange?: (supplier: string) => void;
   onOpenDrawer: (item: UnifiedLogItem) => void;
 }
 
@@ -25,9 +28,12 @@ export const RevisionProductList: React.FC<RevisionProductListProps> = ({
   counts,
   filter,
   search,
+  suppliers,
+  selectedSupplier = 'ALL',
   isReadOnly = false,
   onFilterChange,
   onSearchChange,
+  onSupplierChange,
   onOpenDrawer,
 }) => {
   const tabs: Array<{ key: LogFilterType; label: string; count: number }> = [
@@ -42,7 +48,7 @@ export const RevisionProductList: React.FC<RevisionProductListProps> = ({
       {/* Header + Search + Filter Pills */}
       <div className="p-5 sm:px-6 sm:py-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-[#F0EBDC]">
         <div>
-          <h2 className="text-[17px] sm:text-[18px] font-semibold text-[#18221D]">
+          <h2 className="text-[17px] sm:text-[18px] font-medium text-[#18221D]">
             Riwayat Revisi &amp; Versi Produk
           </h2>
           <p className="text-[12px] sm:text-[12.5px] text-[#7A867E] mt-0.5">
@@ -51,6 +57,22 @@ export const RevisionProductList: React.FC<RevisionProductListProps> = ({
         </div>
 
         <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 w-full lg:w-auto">
+          {suppliers && onSupplierChange && (
+            <select
+              value={selectedSupplier}
+              onChange={(e) => onSupplierChange(e.target.value)}
+              aria-label="Filter Mitra Supplier"
+              className="h-9 px-3 rounded-xl bg-[#FAF8F2] border border-[#EAE4D3] text-[12px] text-[#18221D] focus:outline-none focus:border-[#165239] cursor-pointer"
+            >
+              <option value="ALL">Semua Mitra</option>
+              {suppliers.map((s) => (
+                <option key={s.supplier} value={s.supplier}>
+                  {s.supplier} ({s.total})
+                </option>
+              ))}
+            </select>
+          )}
+
           <div className="relative w-full sm:w-auto">
             <Search className="w-3.5 h-3.5 text-[#7A867E] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
@@ -85,8 +107,74 @@ export const RevisionProductList: React.FC<RevisionProductListProps> = ({
         </div>
       </div>
 
-      {/* Table */}
-      <div className="overflow-x-auto">
+      {/* Mobile Compact Cards (< md) */}
+      <div className="md:hidden divide-y divide-[#F0EBDC]">
+        {items.length === 0 ? (
+          <div className="p-6 text-center text-[12.5px] text-[#7A867E]">
+            Tidak ada data revisi yang cocok.
+          </div>
+        ) : (
+          items.map((item) => {
+            const needsFollowUp = !isReadOnly && item.filterBucket !== 'Selesai';
+            return (
+              <div key={item.key} className="p-4 space-y-2.5">
+                <div className="flex items-start justify-between gap-2.5">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    {item.image ? (
+                      <img
+                        src={item.image}
+                        alt={item.productName}
+                        referrerPolicy="no-referrer"
+                        className="w-10 h-10 rounded-xl object-cover shrink-0 border border-[#EAE4D3]"
+                      />
+                    ) : (
+                      <div className="w-10 h-10 rounded-xl bg-[#EAF4EE] text-[#165239] flex items-center justify-center shrink-0">
+                        <Package className="w-4 h-4" />
+                      </div>
+                    )}
+                    <div className="min-w-0">
+                      <div className="text-[13.5px] font-medium text-[#18221D] line-clamp-1">
+                        {item.productName}
+                      </div>
+                      <div className="text-[11.5px] text-[#7A867E] truncate">
+                        {item.supplier} · {item.version}
+                      </div>
+                    </div>
+                  </div>
+                  <span
+                    className={`inline-flex px-2 py-0.5 rounded-md text-[10.5px] font-medium shrink-0 ${getRevisionBadgeTone(
+                      item.statusBadge
+                    )}`}
+                  >
+                    {item.statusBadge}
+                  </span>
+                </div>
+
+                <div className="flex items-center justify-between gap-2 pt-1">
+                  <span className="text-[11px] text-[#7A867E] tabular-nums">
+                    {item.entries.length} riwayat
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => onOpenDrawer(item)}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11.5px] font-medium cursor-pointer transition-colors ${
+                      needsFollowUp
+                        ? 'bg-[#165239] hover:bg-[#12422E] text-white shadow-2xs'
+                        : 'bg-[#FAF7EE] hover:bg-[#F3EFE2] border border-[#EAE4D3] text-[#526058]'
+                    }`}
+                  >
+                    <Eye className="w-3.5 h-3.5" />
+                    <span>{needsFollowUp ? 'Tindak Lanjut' : 'Riwayat'}</span>
+                  </button>
+                </div>
+              </div>
+            );
+          })
+        )}
+      </div>
+
+      {/* Desktop Table (>= md) */}
+      <div className="hidden md:block overflow-x-auto">
         <table className="w-full min-w-[760px] text-left border-collapse">
           <thead>
             <tr className="bg-[#FAF8F2] border-b border-[#EAE4D3] text-[11.5px] font-medium text-[#526058]">
@@ -124,7 +212,7 @@ export const RevisionProductList: React.FC<RevisionProductListProps> = ({
                         </div>
                       )}
                       <div className="min-w-0">
-                        <div className="font-semibold text-[#18221D] leading-snug line-clamp-2">
+                        <div className="font-medium text-[#18221D] leading-snug line-clamp-2">
                           {item.productName}
                         </div>
                         <div className="text-[11.5px] text-[#7A867E] truncate mt-0.5">
@@ -135,7 +223,7 @@ export const RevisionProductList: React.FC<RevisionProductListProps> = ({
                   </td>
 
                   <td className="py-3.5 px-3 whitespace-nowrap tabular-nums">
-                    <div className="font-semibold text-[#18221D]">{item.version}</div>
+                    <div className="font-medium text-[#18221D]">{item.version}</div>
                     <div className="text-[11px] text-[#7A867E]">
                       {item.entries.length} riwayat
                     </div>
@@ -175,7 +263,7 @@ export const RevisionProductList: React.FC<RevisionProductListProps> = ({
 
                   <td className="py-3.5 px-3 text-center whitespace-nowrap">
                     <span
-                      className={`inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-medium ${getRevisionBadgeTone(
+                      className={`inline-flex px-2.5 py-0.5 rounded-md text-[11px] font-medium ${getRevisionBadgeTone(
                         item.statusBadge
                       )}`}
                     >

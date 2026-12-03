@@ -53,18 +53,18 @@ export const RevisionTimelineCard: React.FC<RevisionTimelineCardProps> = ({
 
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="px-2 py-0.5 rounded-md bg-[#FAF7EE] border border-[#EAE4D3] text-[11px] font-semibold text-[#18221D] tabular-nums">
+              <span className="px-2 py-0.5 rounded-md bg-[#FAF7EE] border border-[#EAE4D3] text-[11px] font-medium text-[#18221D] tabular-nums">
                 {item.version}
               </span>
               <span
-                className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium ${getRevisionBadgeTone(
+                className={`px-2.5 py-0.5 rounded-md text-[11px] font-medium ${getRevisionBadgeTone(
                   item.statusBadge
                 )}`}
               >
                 {item.statusBadge}
               </span>
             </div>
-            <h2 className="text-[17px] font-semibold text-[#18221D] mt-1 leading-snug truncate">
+            <h2 className="text-[17px] font-medium text-[#18221D] mt-1 leading-snug truncate">
               {item.productName}
             </h2>
             <p className="text-[12px] text-[#7A867E] truncate">
@@ -142,19 +142,19 @@ export const RevisionTimelineCard: React.FC<RevisionTimelineCardProps> = ({
         <div className="rounded-2xl border border-[#EAE4D3] bg-[#FAF8F2] p-4 grid grid-cols-1 sm:grid-cols-3 gap-3 tabular-nums">
           <div>
             <div className="text-[11px] text-[#7A867E]">HPP Mitra</div>
-            <div className="text-[15px] font-semibold text-[#18221D] mt-0.5">
+            <div className="text-[15px] font-medium text-[#18221D] mt-0.5">
               {formatRp(hpp)}
             </div>
           </div>
           <div>
             <div className="text-[11px] text-[#7A867E]">Harga Jual</div>
-            <div className="text-[15px] font-semibold text-[#18221D] mt-0.5">
+            <div className="text-[15px] font-medium text-[#18221D] mt-0.5">
               {formatRp(price)}
             </div>
           </div>
           <div>
             <div className="text-[11px] text-[#7A867E]">Margin</div>
-            <div className="text-[15px] font-semibold text-[#165239] mt-0.5">
+            <div className="text-[15px] font-medium text-[#165239] mt-0.5">
               {formatRp(marginVal)} ({marginPct}%)
             </div>
           </div>
@@ -163,7 +163,7 @@ export const RevisionTimelineCard: React.FC<RevisionTimelineCardProps> = ({
 
       {/* Timeline */}
       <div className="space-y-3">
-        <div className="text-[11px] font-semibold tracking-[0.06em] text-[#7A867E] uppercase">
+        <div className="text-[11px] font-medium tracking-[0.06em] text-[#7A867E] uppercase">
           LINIMASA REVISI &amp; KURASI ({item.entries.length})
         </div>
 
@@ -182,7 +182,7 @@ export const RevisionTimelineCard: React.FC<RevisionTimelineCardProps> = ({
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                   <div className="text-[12.5px]">
-                    <span className="font-semibold text-[#18221D]">{entry.actor}</span>
+                    <span className="font-medium text-[#18221D]">{entry.actor}</span>
                     <span className="text-[#7A867E]"> · {entry.date}</span>
                   </div>
                   <span

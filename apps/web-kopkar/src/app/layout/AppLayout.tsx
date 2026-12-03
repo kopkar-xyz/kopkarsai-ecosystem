@@ -29,11 +29,11 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
           <div className="relative flex flex-col items-center justify-center text-center px-6">
             <div className="absolute w-[250px] h-[250px] sm:w-[400px] sm:h-[400px] rounded-full border border-[#165239]/[0.045]" />
             <div className="absolute w-[200px] h-[200px] sm:w-[320px] sm:h-[320px] rounded-full border border-dashed border-[#165239]/[0.04]" />
-            <span className="text-[52px] sm:text-[96px] lg:text-[128px] font-bold tracking-[0.18em] text-[#165239]/[0.045] leading-none whitespace-nowrap">
+            <span className="font-okashi text-[52px] sm:text-[96px] lg:text-[128px] tracking-[0.18em] text-[#165239]/[0.045] leading-none whitespace-nowrap">
               {pageMeta.kanji}
             </span>
-            <span className="mt-3 text-[10px] sm:text-[12px] font-semibold tracking-[0.35em] uppercase text-[#165239]/[0.07]">
-              組合 · KOPKAR SAI
+            <span className="mt-3 font-okashi text-[10px] sm:text-[12px] tracking-[0.35em] uppercase text-[#165239]/[0.07]">
+              組合 · KOPKARSAI
             </span>
           </div>
         </div>
@@ -44,8 +44,8 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
         {/* Mobile Sticky Header (< md) */}
         <MobileHeader />
 
-        {/* Main Content Area */}
-        <main className="relative z-10 flex-1 w-full max-w-[1320px] mx-auto px-3.5 py-4 sm:p-7 space-y-5 sm:space-y-6 pb-8 min-w-0 overflow-x-hidden">
+        {/* Main Content Area (tanpa z-index agar modal z-50 di dalamnya tetap menimpa & memblur sidebar/navbar z-30) */}
+        <main className="relative flex-1 w-full max-w-[1320px] mx-auto px-3.5 py-4 sm:p-7 space-y-5 sm:space-y-6 pb-8 min-w-0 overflow-x-hidden">
           {children}
         </main>
       </div>

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { useKopkarRole } from '../app/auth/RoleContext';
 import { DigitalMemberCard } from '../features/profile/components/DigitalMemberCard';
 import { MemberPreferencesForm } from '../features/profile/components/MemberPreferencesForm';
@@ -22,7 +22,7 @@ export const ProfileView: React.FC = () => {
             nik={currentUser.nik}
             rightMetricLabel="Unit Pabrik"
             rightMetricValue={plantUnit}
-            subtitle={`Kartu Anggota Digital KOPKAR SAI (${plantUnit})`}
+            subtitle={`Kartu Anggota Digital KOPKARSAI (${plantUnit})`}
             activeSavings="Rp 4.800.000"
             creditLimit="Rp 35.000.000"
           />

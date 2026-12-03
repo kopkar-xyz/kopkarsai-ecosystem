@@ -25,7 +25,11 @@ export interface FoodProduct {
   supplierName?: string;
   price: number;
   originalPrice?: number;
-  /** Sisa stok fisik di toko hari ini */
+  /** Sisa stok fisik di etalase toko hari ini */
+  stockEtalase?: number;
+  /** Kuota stok yang ditampilkan di ichibasai.com */
+  stockIchibasai?: number;
+  /** Sisa stok display ichibasai.com */
   stock?: number;
   /** Batas kuota Pre-Order esok hari dari supplier */
   poQuota?: number;

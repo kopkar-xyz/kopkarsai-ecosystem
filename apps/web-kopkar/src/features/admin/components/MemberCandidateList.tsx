@@ -1,5 +1,5 @@
 import React from 'react';
-import { Check, Eye, Search } from 'lucide-react';
+import { Check, Download, Eye, Search } from 'lucide-react';
 import { FilterCountPill } from '../../../components/ui/FilterCountPill';
 import type { PendingMember } from '../../../types/kopkarAdmin';
 
@@ -11,8 +11,10 @@ interface MemberCandidateListProps {
   pendingCount: number;
   searchQuery: string;
   filter: MemberFilterTab;
+  isReadOnly?: boolean;
   onSearchChange: (q: string) => void;
   onFilterChange: (f: MemberFilterTab) => void;
+  onExportExcel: () => void;
   onOpenDrawer: (m: PendingMember) => void;
 }
 
@@ -26,13 +28,13 @@ export const getMemberInitials = (name: string) =>
 
 export const getMemberStatusDisplay = (member: PendingMember) => {
   if (member.stageStatus === 'PENDING_HEAD_APPROVAL') {
-    return { label: 'Ke Kepala', tone: 'bg-[#EFF6FF] text-[#1D4ED8]' };
+    return { label: 'Siap Approval', tone: 'bg-[#EFF6FF] text-[#1D4ED8]' };
   }
   if (member.stageStatus === 'ACTIVE_MEMBER') {
-    return { label: 'Aktif Ber-SK', tone: 'bg-[#EAF4EE] text-[#165239]' };
+    return { label: 'Aktif', tone: 'bg-[#EAF4EE] text-[#15803D]' };
   }
   if (member.status === 'Ditolak') {
-    return { label: 'Ditolak', tone: 'bg-[#FEE2E2] text-[#B91C1C]' };
+    return { label: 'Ditolak', tone: 'bg-[#FEF2F2] text-[#B91C1C]' };
   }
   return { label: 'Menunggu', tone: 'bg-[#FEF3C7] text-[#B45309]' };
 };
@@ -43,8 +45,10 @@ export const MemberCandidateList: React.FC<MemberCandidateListProps> = ({
   pendingCount,
   searchQuery,
   filter,
+  isReadOnly = false,
   onSearchChange,
   onFilterChange,
+  onExportExcel,
   onOpenDrawer,
 }) => {
   const tabs: Array<{ key: MemberFilterTab; label: string; count?: number }> = [
@@ -59,7 +63,7 @@ export const MemberCandidateList: React.FC<MemberCandidateListProps> = ({
       {/* Header: Title + Search + Filter Pills */}
       <div className="p-5 sm:px-6 sm:py-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-[#F0EBDC]">
         <div>
-          <h2 className="text-[17px] sm:text-[18px] font-semibold text-[#18221D]">
+          <h2 className="text-[17px] sm:text-[18px] font-medium text-[#18221D]">
             Antrean Verifikasi Anggota
           </h2>
           <p className="text-[12px] sm:text-[12.5px] text-[#7A867E] mt-0.5">
@@ -101,11 +105,62 @@ export const MemberCandidateList: React.FC<MemberCandidateListProps> = ({
               );
             })}
           </div>
+
+          <button
+            type="button"
+            onClick={onExportExcel}
+            className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#EAE4D3] bg-[#FAF8F2] hover:bg-[#EAF4EE] text-[12px] font-medium text-[#18221D] cursor-pointer transition-colors shrink-0"
+          >
+            <Download className="w-3.5 h-3.5 text-[#165239]" />
+            <span>Export Excel</span>
+          </button>
         </div>
       </div>
 
-      {/* Table */}
-      <div className="overflow-x-auto">
+      {/* Mobile Compact Cards (< md) */}
+      <div className="md:hidden divide-y divide-[#F0EBDC]">
+        {members.map((member) => {
+          const statusDisplay = getMemberStatusDisplay(member);
+          const isPending = member.status === 'Menunggu';
+          return (
+            <div key={member.id} className="p-4 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-9 h-9 rounded-full bg-[#EAF4EE] text-[#165239] text-[11.5px] font-medium flex items-center justify-center shrink-0">
+                  {getMemberInitials(member.fullName)}
+                </div>
+                <div className="min-w-0">
+                  <div className="text-[13.5px] font-medium text-[#18221D] truncate">
+                    {member.fullName}
+                  </div>
+                  <div className="flex items-center gap-1.5 mt-0.5">
+                    <span className="text-[11px] text-[#7A867E] tabular-nums">{member.nik}</span>
+                    <span
+                      className={`inline-flex px-2 py-0.5 rounded-md text-[10px] font-medium ${statusDisplay.tone}`}
+                    >
+                      {statusDisplay.label}
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => onOpenDrawer(member)}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11.5px] font-medium cursor-pointer shrink-0 transition-colors ${
+                  isPending && !isReadOnly
+                    ? 'bg-[#165239] hover:bg-[#12422E] text-white shadow-2xs'
+                    : 'bg-[#FAF7EE] hover:bg-[#F3EFE2] border border-[#EAE4D3] text-[#526058]'
+                }`}
+              >
+                <Eye className="w-3.5 h-3.5" />
+                <span>{isPending && !isReadOnly ? 'Periksa' : 'Detail'}</span>
+              </button>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Desktop Table (>= md) */}
+      <div className="hidden md:block overflow-x-auto">
         <table className="w-full min-w-[720px] text-left border-collapse">
           <thead>
             <tr className="bg-[#FAF8F2] border-b border-[#EAE4D3] text-[11.5px] font-medium text-[#526058]">
@@ -126,11 +181,11 @@ export const MemberCandidateList: React.FC<MemberCandidateListProps> = ({
                 <tr key={member.id} className="hover:bg-[#FAF8F2]/70 transition-colors">
                   <td className="py-3.5 pl-5 sm:pl-6 pr-3 whitespace-nowrap">
                     <div className="flex items-center gap-3">
-                      <div className="w-9 h-9 rounded-full bg-[#EAF4EE] text-[#165239] text-[11.5px] font-semibold flex items-center justify-center shrink-0">
+                      <div className="w-9 h-9 rounded-full bg-[#EAF4EE] text-[#165239] text-[11.5px] font-medium flex items-center justify-center shrink-0">
                         {getMemberInitials(member.fullName)}
                       </div>
                       <div>
-                        <div className="font-semibold text-[#18221D]">{member.fullName}</div>
+                        <div className="font-medium text-[#18221D]">{member.fullName}</div>
                         <div className="text-[11.5px] text-[#7A867E] tabular-nums">
                           {member.nik}
                         </div>
@@ -152,17 +207,15 @@ export const MemberCandidateList: React.FC<MemberCandidateListProps> = ({
                         <Check className="w-3 h-3 text-[#165239]" />
                         KTP/ID
                       </span>
-                      {member.payrollConsent && (
-                        <span className="inline-flex px-2 py-0.5 rounded-md bg-[#EAF4EE] text-[11px] font-medium text-[#165239]">
-                          Payroll OK
-                        </span>
-                      )}
+                      <span className="inline-flex px-2 py-0.5 rounded-md bg-[#EAF4EE] text-[11px] font-medium text-[#165239]">
+                        NIK Valid
+                      </span>
                     </div>
                   </td>
 
                   <td className="py-3.5 px-3 text-center whitespace-nowrap">
                     <span
-                      className={`inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-medium ${statusDisplay.tone}`}
+                      className={`inline-flex px-2.5 py-0.5 rounded-md text-[11px] font-medium ${statusDisplay.tone}`}
                     >
                       {statusDisplay.label}
                     </span>
@@ -173,13 +226,13 @@ export const MemberCandidateList: React.FC<MemberCandidateListProps> = ({
                       type="button"
                       onClick={() => onOpenDrawer(member)}
                       className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-[12px] font-medium cursor-pointer transition-colors ${
-                        isPending
+                        isPending && !isReadOnly
                           ? 'bg-[#165239] hover:bg-[#12422E] text-white shadow-2xs'
                           : 'bg-[#FAF7EE] hover:bg-[#F3EFE2] border border-[#EAE4D3] text-[#526058]'
                       }`}
                     >
                       <Eye className="w-3.5 h-3.5" />
-                      <span>{isPending ? 'Periksa' : 'Detail'}</span>
+                      <span>{isPending && !isReadOnly ? 'Periksa' : 'Detail'}</span>
                     </button>
                   </td>
                 </tr>

@@ -25,10 +25,10 @@ export const ProductDetailCompositionCard: React.FC<ProductDetailCompositionCard
     <div className="space-y-4 select-none">
       {/* Header Komposisi */}
       <div className="flex items-center gap-2.5 pb-2 border-b border-[#F0EBDC]">
-        <div className="w-7 h-7 rounded-lg bg-[#EAF4EE] text-[#165239] flex items-center justify-center font-bold text-xs">
+        <div className="w-7 h-7 rounded-lg bg-[#EAF4EE] text-[#165239] flex items-center justify-center font-medium text-xs">
           <Package size={14} />
         </div>
-        <h3 className="font-geist font-semibold text-[16px] text-[#18221D]">
+        <h3 className="font-geist font-medium text-[16px] text-[#18221D]">
           Komposisi &amp; Penyimpanan
         </h3>
       </div>

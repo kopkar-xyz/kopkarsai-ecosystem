@@ -1,11 +1,14 @@
 import React, { useState } from 'react';
 import { CheckCircle2, Clock, CreditCard, HelpCircle, Phone, Store } from 'lucide-react';
+import { useKopkarRole } from '../app/auth/RoleContext';
 import {
   loadStoreConfig,
   saveStoreConfig,
   type StoreOperationalConfig,
 } from '../features/settings/data/storeSettingsData';
 import { StoreFaqTab } from '../features/settings/components/StoreFaqTab';
+import { PageChangeLogCard } from '../features/audit/components/PageChangeLogCard';
+import { logAdminChange } from '../features/audit/data/adminChangeLog';
 
 type SettingsTab = 'OPERASIONAL' | 'REKENING' | 'KONTAK' | 'FAQ';
 
@@ -17,6 +20,7 @@ const TABS: Array<{ id: SettingsTab; label: string; desc: string; icon: typeof S
 ];
 
 export const StoreSettingsView: React.FC = () => {
+  const { currentUser } = useKopkarRole();
   const [activeTab, setActiveTab] = useState<SettingsTab>('OPERASIONAL');
   const [cfg, setCfg] = useState<StoreOperationalConfig>(loadStoreConfig);
   const [savedSuccess, setSavedSuccess] = useState(false);
@@ -28,6 +32,14 @@ export const StoreSettingsView: React.FC = () => {
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
     saveStoreConfig(cfg);
+    logAdminChange({
+      scope: 'settings',
+      actorName: currentUser.name,
+      actorRole: currentUser.roleLabel,
+      action: `Simpan Tab ${activeTab}`,
+      target: 'Pengaturan Toko',
+      detail: `Kasir ${cfg.openingTime}–${cfg.closingTime} · Ambang PO ${cfg.poQuotaThreshold} pcs · Cut-off ${cfg.poCutoffTime}`,
+    });
     setSavedSuccess(true);
     setTimeout(() => setSavedSuccess(false), 2500);
   };
@@ -166,6 +178,8 @@ export const StoreSettingsView: React.FC = () => {
           )}
         </div>
       </div>
+
+      <PageChangeLogCard scope="settings" />
     </div>
   );
 };

@@ -68,7 +68,7 @@ export const OrdersFilterToolbar: React.FC<OrdersFilterToolbarProps> = ({
                   key={u}
                   type="button"
                   onClick={() => onUnitFilterChange(u)}
-                  className={`px-2.5 py-1 rounded-lg text-[11.5px] font-medium cursor-pointer transition-colors whitespace-nowrap ${
+                  className={`px-3 py-1 rounded-lg text-[11.5px] font-medium cursor-pointer transition-colors whitespace-nowrap ${
                     active ? 'bg-[#165239] text-white shadow-2xs' : 'text-[#526058] hover:text-[#18221D]'
                   }`}
                 >
@@ -94,7 +94,7 @@ export const OrdersFilterToolbar: React.FC<OrdersFilterToolbarProps> = ({
                     key={k.key}
                     type="button"
                     onClick={() => onKindFilterChange(k.key)}
-                    className={`px-2.5 py-1 rounded-lg text-[11.5px] font-medium cursor-pointer transition-colors whitespace-nowrap ${
+                    className={`px-3 py-1 rounded-lg text-[11.5px] font-medium cursor-pointer transition-colors whitespace-nowrap ${
                       active ? 'bg-[#165239] text-white shadow-2xs' : 'text-[#526058] hover:text-[#18221D]'
                     }`}
                   >
@@ -105,37 +105,24 @@ export const OrdersFilterToolbar: React.FC<OrdersFilterToolbarProps> = ({
             </div>
           )}
 
-          {/* Toggle Pesanan Umum vs Prioritas GA */}
-          <div className="inline-flex items-center p-0.5 rounded-xl bg-[#FAF7EE] border border-[#EAE4D3]">
-            <button
-              type="button"
-              onClick={() => onPriorityFilterChange(priorityFilter === 'UMUM' ? 'ALL' : 'UMUM')}
-              className={`px-2.5 py-1 rounded-lg text-[11.5px] font-medium cursor-pointer transition-colors whitespace-nowrap ${
-                priorityFilter === 'UMUM'
-                  ? 'bg-[#165239] text-white shadow-2xs'
-                  : 'text-[#526058] hover:text-[#18221D]'
-              }`}
-            >
-              Umum
-            </button>
-            <button
-              type="button"
-              onClick={() => onPriorityFilterChange(priorityFilter === 'GA' ? 'ALL' : 'GA')}
-              className={`px-2.5 py-1 rounded-lg text-[11.5px] font-medium cursor-pointer inline-flex items-center gap-1 transition-colors whitespace-nowrap ${
-                priorityFilter === 'GA'
-                  ? 'bg-[#D97706] text-white shadow-2xs'
-                  : 'text-[#B45309] hover:bg-[#FEF3C7]/60'
-              }`}
-            >
-              <Flame className="w-3.5 h-3.5" />
-              <span>Prioritas GA</span>
-            </button>
-          </div>
+          {/* Toggle Prioritas GA */}
+          <button
+            type="button"
+            onClick={() => onPriorityFilterChange(priorityFilter === 'GA' ? 'ALL' : 'GA')}
+            className={`px-3 py-1.5 rounded-xl border text-[11.5px] font-medium cursor-pointer inline-flex items-center gap-1 transition-colors whitespace-nowrap ${
+              priorityFilter === 'GA'
+                ? 'bg-[#D97706] border-[#D97706] text-white shadow-2xs'
+                : 'bg-[#FAF8F2] border-[#EAE4D3] text-[#526058] hover:bg-[#FEF3C7]/60 hover:text-[#B45309]'
+            }`}
+          >
+            <Flame className="w-3.5 h-3.5" />
+            <span>Prioritas GA</span>
+          </button>
         </div>
       </div>
 
       {/* Baris 2: Status Antrean Pills + Jumlah Transaksi & Tombol Terima Semua */}
-      <div className="pt-2.5 border-t border-[#F0EBDC] flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+      <div className="pt-1 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
         <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#FAF7EE] border border-[#EAE4D3] overflow-x-auto max-w-full w-full lg:w-auto">
           {statusTabs.map((t) => {
             const active = statusFilter === t.key;
@@ -144,7 +131,7 @@ export const OrdersFilterToolbar: React.FC<OrdersFilterToolbarProps> = ({
                 key={t.key}
                 type="button"
                 onClick={() => onStatusFilterChange(t.key)}
-                className={`px-2.5 py-1 rounded-lg text-[11.5px] font-medium cursor-pointer inline-flex items-center whitespace-nowrap transition-colors ${
+                className={`px-3 py-1 rounded-lg text-[11.5px] font-medium cursor-pointer inline-flex items-center whitespace-nowrap transition-colors ${
                   active ? 'bg-[#165239] text-white shadow-2xs' : 'text-[#526058] hover:text-[#18221D]'
                 }`}
               >
@@ -163,7 +150,7 @@ export const OrdersFilterToolbar: React.FC<OrdersFilterToolbarProps> = ({
             <button
               type="button"
               onClick={onAcceptAll}
-              className="px-3.5 py-1.5 rounded-xl bg-[#165239] hover:bg-[#11402c] text-white text-[12px] font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+              className="px-4 py-1.5 rounded-xl bg-[#165239] hover:bg-[#11402c] text-white text-[12px] font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors"
             >
               <Check className="w-3.5 h-3.5" />
               <span>Terima Semua ({pendingCount})</span>

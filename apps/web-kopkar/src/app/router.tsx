@@ -4,6 +4,7 @@ export type RoutePath =
   | '/'
   | '/orders'
   | '/settings'
+  | '/sto'
   | '/products'
   | '/products/new'
   | '/products/detail'
@@ -11,10 +12,10 @@ export type RoutePath =
   | '/supplier/revisions'
   | '/admin/verification'
   | '/admin/approval'
+  | '/admin/members'
   | '/admin/suppliers'
   | '/financial'
-  | '/profile'
-  | '/analytics';
+  | '/profile';
 
 interface RouterContextType {
   currentPath: RoutePath;
@@ -36,6 +37,7 @@ const VALID_PATHS: RoutePath[] = [
   '/',
   '/orders',
   '/settings',
+  '/sto',
   '/products',
   '/products/new',
   '/products/detail',
@@ -43,10 +45,10 @@ const VALID_PATHS: RoutePath[] = [
   '/supplier/revisions',
   '/admin/verification',
   '/admin/approval',
+  '/admin/members',
   '/admin/suppliers',
   '/financial',
   '/profile',
-  '/analytics',
 ];
 
 export const RouterProvider: React.FC<RouterProviderProps> = ({ children }) => {

@@ -70,7 +70,7 @@ export const FoodProductCard: React.FC<FoodProductCardProps> = ({
 
         {/* Title */}
         <h3
-          className={`font-heading text-sm sm:text-base font-bold transition-colors line-clamp-1 leading-snug mb-0.5 ${isSelected ? 'text-[#83273B]' : 'text-[#1A1615] group-hover:text-[#83273B]'
+          className={`font-brush font-normal text-[15px] sm:text-[17px] transition-colors line-clamp-1 leading-snug mb-0.5 ${isSelected ? 'text-[#83273B]' : 'text-[#1A1615] group-hover:text-[#83273B]'
             }`}
         >
           {product.name}
@@ -78,15 +78,28 @@ export const FoodProductCard: React.FC<FoodProductCardProps> = ({
 
         {/* Japanese Subtitle / Kanji */}
         {product.kanjiName && (
-          <span className="font-kanji text-[10px] sm:text-xs text-[#83273B] font-semibold block truncate opacity-80 mb-1">
+          <span className="font-kanji text-[10px] sm:text-xs text-[#83273B] font-semibold block truncate opacity-80 mb-1.5">
             {product.kanjiName}
           </span>
         )}
 
-        {/* Description */}
-        <p className="text-[11px] sm:text-xs text-[#665E60] line-clamp-2 mb-2 leading-relaxed">
-          {product.description}
-        </p>
+        {/* Supplier & Layanan */}
+        <div className="flex flex-wrap items-center gap-1.5 mb-2">
+          <span className="text-[10.5px] font-medium text-[#5C4C43] truncate max-w-[130px]">
+            {product.supplierName || 'Toko Koperasi'}
+          </span>
+          <span className="text-[#D5CCC0]">·</span>
+          <span className="text-[10px] font-medium px-1.5 py-0.5 rounded-md bg-[#FAF6F0] border border-[#EAE3D5] text-[#83273B]">
+            {product.deliveryType === 'PO_H1' ? 'PO H-1' : 'Same-Day'}
+          </span>
+        </div>
+
+        {/* Stock Availability */}
+        <div className="text-[10.5px] text-[#526058] mb-2 tabular-nums">
+          {(product.stockIchibasai ?? product.stock ?? 0) > 0
+            ? `Stok ${product.stockIchibasai ?? product.stock} pcs`
+            : 'Stok -'}
+        </div>
       </div>
 
       {/* Bottom Price & Circular Plus Action Button Sesuai Gambar Referensi */}
@@ -98,7 +111,7 @@ export const FoodProductCard: React.FC<FoodProductCardProps> = ({
                 {formatPrice(product.originalPrice)}
               </span>
             )}
-            <span className="font-heading text-sm sm:text-base font-bold whitespace-nowrap leading-tight text-[#A9791C] block">
+            <span className="font-brush font-normal text-[15px] sm:text-[17px] whitespace-nowrap leading-tight text-[#A9791C] block">
               {formatPrice(product.price)}
             </span>
           </div>

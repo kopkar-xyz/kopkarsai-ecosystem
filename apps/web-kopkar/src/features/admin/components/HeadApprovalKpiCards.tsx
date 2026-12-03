@@ -24,17 +24,17 @@ export const HeadApprovalKpiCards: React.FC<HeadApprovalKpiCardsProps> = ({
         icon={Clock}
       />
       <KpiStatCard
-        label="Menunggu SK Anggota"
+        label="Menunggu Approval Anggota"
         value={memberPendingCount}
         unit="berkas"
         pill="Lolos cek Admin Toko"
         icon={Award}
       />
       <KpiStatCard
-        label="Total Anggota Ber-SK"
+        label="Total Anggota Aktif"
         value={totalLicensedMembers}
         unit="anggota"
-        pill="Akses SSO & diskon 13%"
+        pill="Akun aktif & akses SSO"
         icon={ShieldCheck}
       />
     </div>

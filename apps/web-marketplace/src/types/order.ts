@@ -6,7 +6,7 @@ export type OrderStatus =
 
 export type DeliveryMethod = 'PICKUP_KANTIN' | 'MEJA_KERJA';
 
-export type PaymentMethod = 'PAYROLL_DEDUCTION' | 'QRIS_MANDIRI' | 'TRANSFER_MANDIRI' | 'TUNAI_KASIR';
+export type PaymentMethod = 'QRIS_MANDIRI' | 'TRANSFER_MANDIRI' | 'TUNAI_KASIR';
 
 export interface OrderItem {
   id: string;
@@ -29,6 +29,7 @@ export interface Order {
   department: string;
   deliveryMethod: DeliveryMethod;
   deliveryLocationNote?: string;
+  poPickupDate?: string;
   isGaPriority: boolean;
   paymentMethod: PaymentMethod;
   status: OrderStatus;

@@ -40,10 +40,10 @@ export const ProductDetailHistoryCard: React.FC<ProductDetailHistoryCardProps> =
       {/* Header Riwayat */}
       <div className="flex items-center justify-between pb-2 border-b border-[#F0EBDC]">
         <div className="flex items-center gap-2.5">
-          <div className="w-7 h-7 rounded-lg bg-[#EAF4EE] text-[#165239] flex items-center justify-center font-bold text-xs">
+          <div className="w-7 h-7 rounded-lg bg-[#EAF4EE] text-[#165239] flex items-center justify-center font-medium text-xs">
             <History size={14} />
           </div>
-          <h3 className="font-geist font-semibold text-[16px] text-[#18221D]">
+          <h3 className="font-geist font-medium text-[16px] text-[#18221D]">
             Riwayat Pengajuan &amp; Revisi
           </h3>
         </div>
@@ -60,7 +60,7 @@ export const ProductDetailHistoryCard: React.FC<ProductDetailHistoryCardProps> =
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <div className="flex items-center gap-2">
                 <CheckCircle2 size={15} className="text-[#15803D] shrink-0" />
-                <span className="font-semibold text-[13px] text-[#18221D]">
+                <span className="font-medium text-[13px] text-[#18221D]">
                   {rec.version} · {rec.title}
                 </span>
               </div>

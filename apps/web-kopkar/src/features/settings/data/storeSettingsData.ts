@@ -18,6 +18,44 @@ export interface StoreOperationalConfig {
   counterLocation: string;
 }
 
+export interface ReceiptSettingsConfig {
+  cooperativeName: string;
+  outletName: string;
+  address: string;
+  phone: string;
+  logoText: string;
+  headerText: string;
+  footerText: string;
+  thankYouText: string;
+  extraInfo: string;
+  invoicePrefix: string;
+  paperWidth: '58mm' | '80mm' | 'A4';
+  showLogo: boolean;
+  showCustomerInfo: boolean;
+  maskCustomerNik: boolean;
+  showQrCode: boolean;
+  pickupGuide: string;
+}
+
+export const DEFAULT_RECEIPT_SETTINGS: ReceiptSettingsConfig = {
+  cooperativeName: 'KOPERASI KARYAWAN PT SAI',
+  outletName: 'Gerai Utama Lantai 2 (SAI-B & SAI-T)',
+  address: 'Kawasan Industri Ngoro Blok B-12, Mojokerto',
+  phone: '0812-3456-7890',
+  logoText: 'KOPKARSAI',
+  headerText: 'E-NOTA RESMI TRANSAKSI KOPERASI',
+  footerText: 'Simpan struk sebagai bukti pengambilan sah di counter koperasi.',
+  thankYouText: 'Terima kasih telah berbelanja di KOPKARSAI!',
+  extraInfo: 'Pembelian non-tunai terverifikasi QRIS KOPKARSAI.',
+  invoicePrefix: 'INV/SAI/',
+  paperWidth: '80mm',
+  showLogo: true,
+  showCustomerInfo: true,
+  maskCustomerNik: true,
+  showQrCode: true,
+  pickupGuide: 'Tunjukkan QR Code ini ke petugas kasir Counter Lantai 2.',
+};
+
 export const DEFAULT_STORE_CONFIG: StoreOperationalConfig = {
   openingTime: '07:00',
   closingTime: '17:00',
@@ -25,7 +63,7 @@ export const DEFAULT_STORE_CONFIG: StoreOperationalConfig = {
   poCutoffTime: '15:00',
   bankName: 'Bank Mandiri',
   accountNumber: '123-00-4567890-1',
-  accountHolder: 'KOPKAR SAI',
+  accountHolder: 'KOPKARSAI',
   piketPhone: '0812-3456-7890',
   counterLocation: 'Counter Lantai 2, Gedung Serbaguna SAI',
 };
@@ -42,7 +80,7 @@ export const INITIAL_STORE_FAQS: StoreFaqItem[] = [
     id: 'faq-002',
     category: 'Pembayaran',
     question: 'Bagaimana cara membayar?',
-    answer: 'Transfer Rekening Mandiri Koperasi (unggah bukti bayar), QRIS Mandiri, atau Potong Gaji (Payroll Deduction).',
+    answer: 'Transfer Rekening Mandiri Koperasi (unggah bukti bayar) atau QRIS Mandiri.',
     targetRole: 'CUSTOMER',
   },
   {
@@ -70,6 +108,31 @@ export const INITIAL_STORE_FAQS: StoreFaqItem[] = [
 
 const CONFIG_KEY = 'kopkar_store_settings_v1';
 const FAQ_KEY = 'kopkar_store_faqs_v1';
+const RECEIPT_KEY = 'kopkar_receipt_settings_v1';
+
+export function loadReceiptSettings(): ReceiptSettingsConfig {
+  const storeCfg = loadStoreConfig();
+  return {
+    ...DEFAULT_RECEIPT_SETTINGS,
+    cooperativeName: storeCfg.accountHolder
+      ? `KOPERASI KARYAWAN PT SAI (${storeCfg.accountHolder})`
+      : DEFAULT_RECEIPT_SETTINGS.cooperativeName,
+    outletName: storeCfg.counterLocation || DEFAULT_RECEIPT_SETTINGS.outletName,
+    phone: storeCfg.piketPhone || DEFAULT_RECEIPT_SETTINGS.phone,
+    pickupGuide: storeCfg.counterLocation
+      ? `Tunjukkan QR Code ini ke petugas kasir di ${storeCfg.counterLocation}.`
+      : DEFAULT_RECEIPT_SETTINGS.pickupGuide,
+    paperWidth: '80mm',
+  };
+}
+
+export function saveReceiptSettings(cfg: ReceiptSettingsConfig) {
+  try {
+    localStorage.setItem(RECEIPT_KEY, JSON.stringify(cfg));
+  } catch {
+    // ignore storage errors
+  }
+}
 
 export function loadStoreConfig(): StoreOperationalConfig {
   try {

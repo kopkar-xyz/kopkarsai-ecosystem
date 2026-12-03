@@ -18,7 +18,7 @@ export const QrisPaymentBox: React.FC<QrisPaymentBoxProps> = ({ totalAmount }) =
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `QRIS-KOPKAR-SAI-${totalAmount}.svg`;
+    link.download = `QRIS-KOPKARSAI-${totalAmount}.svg`;
     link.click();
     URL.revokeObjectURL(url);
   };

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { AlertCircle, ArrowLeft } from 'lucide-react';
+import { AlertCircle, ArrowLeft, ShieldCheck } from 'lucide-react';
 import { useRouter } from '../app/router';
 import { useKopkarRole } from '../app/auth/RoleContext';
 import { useProductSubmission } from '../features/product-submission/hooks/useProductSubmission';
@@ -68,6 +68,11 @@ export const ProductSubmissionView: React.FC = () => {
           <ArrowLeft className="w-4 h-4" />
           <span>{isMemberApplicant ? 'Kembali ke Beranda' : 'Kembali ke Manajemen Produk'}</span>
         </button>
+
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-[#EAF4EE] border border-[#B7DFC7] text-[11.5px] font-medium text-[#165239]">
+          <ShieldCheck className="w-3.5 h-3.5" />
+          <span>Anggota Aktif &amp; Terverifikasi ({currentUser.nik})</span>
+        </span>
       </div>
 
       {/* 2. Grid 2 Kolom: Sidebar Stepper (Kiri) & Konten Form Multi-Step (Kanan) */}

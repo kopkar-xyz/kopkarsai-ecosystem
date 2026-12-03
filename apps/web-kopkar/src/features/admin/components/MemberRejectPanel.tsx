@@ -19,7 +19,7 @@ export const MemberRejectPanel: React.FC<MemberRejectPanelProps> = ({
 
   return (
     <div className="rounded-2xl border border-[#EAE4D3] bg-[#FAF8F2] p-4 space-y-3">
-      <div className="text-[12px] font-semibold text-[#18221D]">
+      <div className="text-[12px] font-medium text-[#18221D]">
         Alasan Penolakan Berkas
       </div>
 

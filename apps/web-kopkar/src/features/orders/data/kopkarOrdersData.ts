@@ -1,3 +1,5 @@
+import { exportToExcel } from '../../../lib/exportExcel';
+
 export type OrderKind = 'PO' | 'REGULER';
 export type CashierOrderStatus = 'MENUNGGU_CHECKLIST' | 'SIAP_DIAMBIL' | 'SELESAI';
 export type SupplierPoDecision = 'PENDING' | 'CONFIRMED' | 'DECLINED';
@@ -18,20 +20,33 @@ export interface KopkarOrder {
   invoiceNumber: string;
   qrCodeToken: string;
   orderKind: OrderKind;
+  poReason?: string;
+  poSegregated?: boolean;
   isGaPriority: boolean;
   gaDeadline?: string;
   status: CashierOrderStatus;
   supplierPoStatus?: SupplierPoDecision;
   supplierRejectReason?: string;
+  supplierWhatsapp?: string;
   customerName: string;
   customerNik: string;
   department: string;
   unit: 'SAI-B' | 'SAI-T';
   deliveryMethod: 'PICKUP_KANTIN' | 'MEJA_KERJA';
   deliveryLocationNote: string;
-  paymentMethod: 'QRIS_MANDIRI' | 'PAYROLL_DEDUCTION' | 'TRANSFER_MANDIRI';
+  paymentMethod: 'QRIS_MANDIRI' | 'TRANSFER_MANDIRI';
   createdAt: string;
   totalAmount: number;
+  manualRefundTotal?: number;
+  manualRefundSettled?: boolean;
+  adjustmentSummary?: string;
+  adjustmentHistory?: Array<{
+    timestamp: string;
+    adminName: string;
+    detail: string;
+    refundAmount: number;
+    method: string;
+  }>;
   items: KopkarOrderItem[];
 }
 
@@ -50,7 +65,7 @@ export const INITIAL_KOPKAR_ORDERS: KopkarOrder[] = [
     unit: 'SAI-B',
     deliveryMethod: 'MEJA_KERJA',
     deliveryLocationNote: 'Ruang Rapat Utama Lantai 2',
-    paymentMethod: 'PAYROLL_DEDUCTION',
+    paymentMethod: 'TRANSFER_MANDIRI',
     createdAt: '26 Nov 2026, 08:15 WIB',
     totalAmount: 275000,
     items: [
@@ -80,28 +95,30 @@ export const INITIAL_KOPKAR_ORDERS: KopkarOrder[] = [
     invoiceNumber: 'PO/SAI/202611/0108',
     qrCodeToken: 'SAI-QR-0108-PO',
     orderKind: 'PO',
+    poReason: 'Melebihi batas max pemesanan same-day (> 30 pcs)',
     isGaPriority: true,
     gaDeadline: 'Antar 11:30 WIB',
     status: 'MENUNGGU_CHECKLIST',
     supplierPoStatus: 'PENDING',
-    customerName: 'Divisi HRD & Training (GA)',
-    customerNik: 'SAI-2022-HR04',
-    department: 'Training Center',
+    supplierWhatsapp: '6281234567890',
+    customerName: 'Hendra Setiawan (GA Acara Pengajian)',
+    customerNik: 'SAI-2022-GA01',
+    department: 'General Affairs · Pengajian',
     unit: 'SAI-B',
     deliveryMethod: 'MEJA_KERJA',
-    deliveryLocationNote: 'Aula Training Gedung B',
-    paymentMethod: 'TRANSFER_MANDIRI',
-    createdAt: 'PO Semua Hari · Jadwal 11:30 WIB',
-    totalAmount: 625000,
+    deliveryLocationNote: 'Aula Pengajian Gedung B',
+    paymentMethod: 'QRIS_MANDIRI',
+    createdAt: 'PO Melebihi Kuota Same-Day · Jadwal 11:30 WIB',
+    totalAmount: 250000,
     items: [
       {
         id: 'it-3',
-        name: 'Nasi Kotak Ayam Bakar Madu (PO)',
-        quantity: 25,
-        price: 25000,
+        name: 'Ote-Ote Sayur Renyah (PO Acara)',
+        quantity: 100,
+        price: 2500,
         supplierName: 'Dapur Oishi Mitra',
-        image: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=300&auto=format&fit=crop&q=80',
-        note: 'Kurangi sambal untuk 5 box',
+        image: 'https://images.unsplash.com/photo-1555244162-803834f70033?w=300&auto=format&fit=crop&q=80',
+        note: 'Pesanan GA melebihi batas max same-day — nego harga & kirim via WA supplier',
         isChecked: false,
       },
     ],
@@ -114,6 +131,7 @@ export const INITIAL_KOPKAR_ORDERS: KopkarOrder[] = [
     isGaPriority: false,
     status: 'MENUNGGU_CHECKLIST',
     supplierPoStatus: 'CONFIRMED',
+    supplierWhatsapp: '6281234567890',
     customerName: 'Siti Rahma (Produksi Shift B)',
     customerNik: 'SAI-2023-PR19',
     department: 'Production Line B',
@@ -202,24 +220,21 @@ export const INITIAL_KOPKAR_ORDERS: KopkarOrder[] = [
   },
 ];
 
-export function exportSalesReportCsv(orders: KopkarOrder[]) {
-  const completed = orders.filter((o) => o.status === 'SELESAI');
-  const headers = ['Invoice', 'Jenis', 'Waktu', 'Pemesan', 'Unit', 'Item', 'Pembayaran', 'Total (Rp)'];
-  const rows = completed.map((o) => [
-    o.invoiceNumber,
-    o.orderKind === 'PO' ? 'PO Katering' : 'Same-Day',
-    `"${o.createdAt}"`,
-    `"${o.customerName}"`,
-    o.unit,
-    `"${o.items.map((i) => `${i.quantity}x ${i.name}`).join('; ')}"`,
-    o.paymentMethod,
-    o.totalAmount,
-  ]);
-  const csv = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
-  const link = document.createElement('a');
-  link.href = encodeURI(csv);
-  link.download = `rekap_penjualan_kopkar_${new Date().toISOString().slice(0, 10)}.csv`;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
+export function exportSalesReportExcel(orders: KopkarOrder[]) {
+  exportToExcel(
+    'rekap_pesanan_penjualan_kopkar',
+    'Pesanan & Penjualan',
+    [
+      { header: 'No. Invoice', value: (o) => o.invoiceNumber },
+      { header: 'Jenis', value: (o) => (o.orderKind === 'PO' ? 'PO (> Max Same-Day)' : 'Same-Day') },
+      { header: 'Waktu', value: (o) => o.createdAt },
+      { header: 'Pemesan', value: (o) => o.customerName },
+      { header: 'Unit', value: (o) => o.unit },
+      { header: 'Rincian Item', value: (o) => o.items.map((i) => `${i.quantity}x ${i.name}`).join('; ') },
+      { header: 'Status', value: (o) => o.status },
+      { header: 'Pembayaran', value: (o) => o.paymentMethod },
+      { header: 'Total (Rp)', value: (o) => o.totalAmount },
+    ],
+    orders
+  );
 }

@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { BrandLogo } from '../../components/brand/BrandLogo';
 import { useRouter } from '../router';
 import { getNavGroupsForRole, useKopkarRole } from '../auth/RoleContext';
@@ -30,7 +30,7 @@ export const DesktopSidebar: React.FC = () => {
               KOPKARSAI
             </div>
             <div className="text-[11px] text-white/65 leading-tight mt-0.5 font-normal">
-              Ekosistem KOPKAR SAI
+              Ekosistem KOPKARSAI
             </div>
           </div>
         </button>

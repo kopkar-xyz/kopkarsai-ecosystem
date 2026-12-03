@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { Download, ExternalLink, FileText, Link2, Plus, Trash2 } from 'lucide-react';
 import { useKopkarRole } from '../../../app/auth/RoleContext';
 import { SlideOverDrawer } from '../../../components/ui/SlideOverDrawer';
@@ -23,8 +23,8 @@ const STORAGE_KEY = 'kopkar_governance_docs_v2';
 const DEFAULT_DOCS: GovernanceDocItem[] = [
   {
     id: 'gov-adart',
-    title: 'AD/ART KOPKAR SAI',
-    description: 'Anggaran Dasar & Rumah Tangga resmi KOPKAR SAI.',
+    title: 'AD/ART KOPKARSAI',
+    description: 'Anggaran Dasar & Rumah Tangga resmi KOPKARSAI.',
     sourceType: 'PDF',
     version: 'v2026.1',
     updatedAt: '20 Nov 2026',
@@ -148,7 +148,7 @@ export const GovernanceDocumentsDrawer: React.FC<GovernanceDocumentsDrawerProps>
               <span>{showAddForm ? 'Lihat Daftar' : 'Tambah Dokumen'}</span>
             </button>
           ) : (
-            <span className="text-[11.5px] text-[#7A867E]">Dikelola oleh Kepala Koperasi</span>
+            <span className="text-[11.5px] text-[#7A867E]">Dikelola oleh Kepala Toko</span>
           )}
           <button
             type="button"

@@ -1,6 +1,7 @@
 import React from 'react';
 import { CheckCircle2, Calendar, DollarSign, Package, Plus, X, History, ArrowRight } from 'lucide-react';
 import { Button } from '../../../components/ui/Button';
+import { ModalPortal } from '../../../components/ui/ModalPortal';
 import { formatCurrencyIDR } from '../../../lib/utils';
 import type { CompleteSubmissionFormData } from '../types';
 
@@ -42,7 +43,8 @@ export const SubmissionSuccessModal: React.FC<SubmissionSuccessModalProps> = ({
     : 'Data tercatat dengan status MENUNGGU_PENGUJIAN dan masuk ke antrean uji kelayakan pengurus koperasi.';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-200">
+    <ModalPortal>
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-200">
       <div className="relative w-full max-w-lg bg-white rounded-2xl border border-[#EAE4D3] shadow-2xl p-6 sm:p-7 space-y-5 overflow-hidden">
         {/* Accent Bar */}
         <div className="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-[#1F5B45] via-[#4F8A67] to-[#F6CE2C]" />
@@ -165,6 +167,7 @@ export const SubmissionSuccessModal: React.FC<SubmissionSuccessModalProps> = ({
           </button>
         </div>
       </div>
-    </div>
+      </div>
+    </ModalPortal>
   );
 };

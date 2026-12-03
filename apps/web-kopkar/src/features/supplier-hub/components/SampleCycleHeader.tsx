@@ -1,50 +1,28 @@
 import React from 'react';
-import { Calendar, FlaskConical, CheckCircle2 } from 'lucide-react';
+import { Calendar, FlaskConical, CheckCircle2, ArrowRight } from 'lucide-react';
 
 export const SampleCycleHeader: React.FC = () => {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-      <div className="bg-white rounded-2xl border border-[#EAE4D3] p-4 flex items-start gap-3 shadow-xs">
-        <div className="w-8 h-8 rounded-xl bg-[#EAF4EE] text-[#165239] flex items-center justify-center shrink-0">
-          <Calendar className="w-4 h-4" />
-        </div>
-        <div>
-          <div className="text-[13px] font-semibold text-[#165239]">
-            1. Selasa / Rabu Drop
-          </div>
-          <div className="text-[12px] text-[#526058] mt-0.5">
-            Drop sampel fisik ke meja kurasi gerai Koperasi.
-          </div>
-        </div>
+    <div className="pt-2.5 border-t border-[#F0EBDC] flex flex-wrap items-center justify-between gap-2.5">
+      <div className="flex flex-wrap items-center gap-2 text-[12px] font-sans">
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FAF7EE] border border-[#EAE4D3] font-medium text-[#18221D]">
+          <Calendar className="w-3.5 h-3.5 text-[#526058]" />
+          <span>1. Drop Sel/Rab</span>
+        </span>
+        <ArrowRight className="w-3.5 h-3.5 text-[#B6B09F]" />
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FEF3C7]/65 border border-[#FDE68A] font-medium text-[#B45309]">
+          <FlaskConical className="w-3.5 h-3.5 text-[#B45309]" />
+          <span>2. Uji Organoleptik Kamis</span>
+        </span>
+        <ArrowRight className="w-3.5 h-3.5 text-[#B6B09F]" />
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#EAF4EE] border border-[#B7DFC7] font-medium text-[#165239]">
+          <CheckCircle2 className="w-3.5 h-3.5 text-[#165239]" />
+          <span>3. Pengumuman Hasil Jumat</span>
+        </span>
       </div>
-
-      <div className="bg-white rounded-2xl border border-[#EAE4D3] p-4 flex items-start gap-3 shadow-xs">
-        <div className="w-8 h-8 rounded-xl bg-[#FEF3C7] text-[#B45309] flex items-center justify-center shrink-0">
-          <FlaskConical className="w-4 h-4" />
-        </div>
-        <div>
-          <div className="text-[13px] font-semibold text-[#B45309]">
-            2. Kamis Uji Organoleptik
-          </div>
-          <div className="text-[12px] text-[#526058] mt-0.5">
-            Uji rasa, aroma, kemasan, suhu & margin HPP.
-          </div>
-        </div>
-      </div>
-
-      <div className="bg-white rounded-2xl border border-[#EAE4D3] p-4 flex items-start gap-3 shadow-xs">
-        <div className="w-8 h-8 rounded-xl bg-[#EAF4EE] text-[#15803D] flex items-center justify-center shrink-0">
-          <CheckCircle2 className="w-4 h-4" />
-        </div>
-        <div>
-          <div className="text-[13px] font-semibold text-[#15803D]">
-            3. Jumat Keputusan
-          </div>
-          <div className="text-[12px] text-[#526058] mt-0.5">
-            Pengumuman kelulusan & kunci HPP resmi.
-          </div>
-        </div>
-      </div>
+      <span className="hidden sm:inline-flex px-2.5 py-1 rounded-lg bg-[#FAF8F2] border border-[#EAE4D3] text-[11px] font-medium text-[#526058] font-sans">
+        Jadwal kurasi mingguan · Shift A/B (SAI-B/T)
+      </span>
     </div>
   );
 };

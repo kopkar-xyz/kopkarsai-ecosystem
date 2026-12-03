@@ -12,6 +12,8 @@ const RAW_MENU_DATA: FoodProduct[] = [
     supplierName: 'Toko Fisik Koperasi',
     price: 2000,
     originalPrice: 2500,
+    stockEtalase: 20,
+    stockIchibasai: 14,
     stock: 14,
     rating: 4.9,
     ratingCount: '820 ulasan',

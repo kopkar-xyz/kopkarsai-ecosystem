@@ -15,7 +15,7 @@ export const MemberKtpZoomModal: React.FC<MemberKtpZoomModalProps> = ({
   if (!member) return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-[60] bg-black/45 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-[60] bg-black/45 backdrop-blur-xs flex items-center justify-center p-4">
       <div className="bg-white rounded-2xl border border-[#EAE4D3] max-w-md w-full p-6 space-y-4">
         <div className="flex items-center justify-between pb-3 border-b border-[#F0EBDC]">
           <div>
@@ -44,8 +44,8 @@ export const MemberKtpZoomModal: React.FC<MemberKtpZoomModalProps> = ({
           />
         ) : (
           <div className="rounded-xl bg-[#165239] text-white p-5 space-y-3">
-            <div className="text-[11px] uppercase tracking-wider text-[#F2C94C] font-semibold">
-              Kartu Identitas Karyawan KOPKAR SAI
+            <div className="text-[11px] uppercase tracking-wider text-[#F2C94C] font-medium">
+              Kartu Identitas Karyawan KOPKARSAI
             </div>
             <div className="font-okashi text-[20px]">{member.fullName}</div>
             <div className="font-mono text-[13px] text-white/85 tabular-nums">

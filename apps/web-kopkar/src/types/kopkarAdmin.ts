@@ -3,6 +3,7 @@ export interface PendingMember {
   nik: string;
   fullName: string;
   department: string;
+  unit?: 'SAI-B' | 'SAI-T';
   email: string;
   phone: string;
   submittedAt: string;

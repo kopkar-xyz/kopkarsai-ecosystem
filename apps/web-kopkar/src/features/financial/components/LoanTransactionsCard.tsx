@@ -41,7 +41,7 @@ const DEFAULT_TRANSACTIONS: LoanTransactionItem[] = [
     date: '10 Okt 2026',
     status: 'ACCEPTED',
     refNumber: '#PINJ-202610-098',
-    notes: 'Disetujui Kepala Koperasi & Admin',
+    notes: 'Simulasi & pencatatan oleh Admin',
   },
 ];
 

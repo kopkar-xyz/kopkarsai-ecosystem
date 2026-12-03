@@ -1,5 +1,5 @@
-import React from 'react';
-import { X, Check } from 'lucide-react';
+import React, { useState } from 'react';
+import { X, Check, Tablet } from 'lucide-react';
 import { UserProfile, PRESET_USERS } from '../../types/auth';
 
 interface ProfileModalProps {
@@ -10,8 +10,7 @@ interface ProfileModalProps {
 }
 
 /**
- * ProfileModal — Popup Pilih Peran Akun (Mode Demo)
- * Slicing 1:1 presisi sesuai media_1795409514467_3afac9a6.png.
+ * ProfileModal — Popup Pilih Peran Akun & Mode Kiosk Tablet Pabrik (Login Cepat NIK)
  * Budget: < 200 LOC.
  */
 export const ProfileModal: React.FC<ProfileModalProps> = ({
@@ -20,7 +19,35 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
   currentUser,
   onSelectUser,
 }) => {
+  const [kioskNik, setKioskNik] = useState('');
+  const [kioskError, setKioskError] = useState('');
+
   if (!isOpen) return null;
+
+  const handleKioskLogin = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = kioskNik.trim().toUpperCase();
+    if (!cleaned) {
+      setKioskError('Masukkan NIK karyawan.');
+      return;
+    }
+    const matched = PRESET_USERS.find((u) => u.nik.toUpperCase() === cleaned);
+    if (matched) {
+      onSelectUser(matched);
+    } else {
+      onSelectUser({
+        id: `kiosk-${cleaned}`,
+        name: `Karyawan (${cleaned})`,
+        nik: cleaned,
+        department: 'Akses Kiosk Tablet Pabrik',
+        role: cleaned.includes('GA') ? 'GA' : 'ANGGOTA',
+        avatarUrl: PRESET_USERS[0].avatarUrl,
+      });
+    }
+    setKioskNik('');
+    setKioskError('');
+    onClose();
+  };
 
   return (
     <div
@@ -97,6 +124,30 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
             );
           })}
         </div>
+
+        {/* Kiosk Tablet Pabrik — Login Cepat NIK */}
+        <form onSubmit={handleKioskLogin} className="p-3.5 rounded-2xl bg-[#FAF6F0] border border-[#EAE3D5] space-y-2 text-xs">
+          <div className="flex items-center gap-1.5 font-semibold text-[#83273B]">
+            <Tablet className="w-3.5 h-3.5" />
+            <span>Mode Kiosk Tablet Pabrik (Login Cepat NIK)</span>
+          </div>
+          <div className="flex gap-2">
+            <input
+              type="text"
+              value={kioskNik}
+              onChange={(e) => { setKioskNik(e.target.value); setKioskError(''); }}
+              placeholder="cth: SAI-2021-PR08"
+              className="flex-1 h-9 px-3 rounded-xl bg-white border border-[#EAE3D5] font-mono text-xs focus:outline-none focus:border-[#83273B]"
+            />
+            <button
+              type="submit"
+              className="px-3.5 h-9 rounded-xl bg-[#83273B] text-white font-semibold cursor-pointer whitespace-nowrap"
+            >
+              Masuk NIK
+            </button>
+          </div>
+          {kioskError && <p className="text-[11px] text-[#B91C1C]">{kioskError}</p>}
+        </form>
 
         {/* 3. Bottom CTA Button */}
         <button

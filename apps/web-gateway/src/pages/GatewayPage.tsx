@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+﻿import React, { useRef } from 'react';
 import { LogIn, UserPlus } from 'lucide-react';
 import { JapaneseBackgroundWaves } from '../components/decorations/JapaneseBackgroundWaves';
 import { SakuraPetalsOverlay } from '../components/sakura/SakuraPetalsOverlay';
@@ -76,7 +76,7 @@ const GatewayPageV1: React.FC = () => {
           <div className="rounded-2xl bg-white/85 backdrop-blur-sm border border-pink-100/90 px-4 py-3 sm:px-5 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-[0_8px_24px_-10px_rgba(244,114,182,0.18)]">
             <div className="text-center sm:text-left">
               <p className="text-xs sm:text-[13px] font-bold text-[#0B4A25]">
-                Akses Akun Anggota KOPKAR SAI
+                Akses Akun Anggota KOPKARSAI
               </p>
               <p className="text-[11px] sm:text-xs text-[#4A5D52]">
                 Masuk dengan NIK melalui Login SSO Terpadu atau ajukan keanggotaan baru secara mandiri.

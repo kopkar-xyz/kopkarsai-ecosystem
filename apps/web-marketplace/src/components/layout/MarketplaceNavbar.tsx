@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { Search, ShoppingBag, Bell } from 'lucide-react';
 import { BrandLogo } from '../brand/BrandLogo';
 import { RoutePath } from '../../app/router';
@@ -41,7 +41,7 @@ export const MarketplaceNavbar: React.FC<MarketplaceNavbarProps> = ({
   return (
     <header className="fixed top-0 left-0 w-full z-50 bg-white/95 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] border-b border-[#EAE3D5]/60 block select-none">
       <div className="h-14 sm:h-20 max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
-        {/* 1. Logo KopKar SAI */}
+        {/* 1. Logo KOPKARSAI */}
         <div
           className="flex items-center gap-2.5 sm:gap-3 cursor-pointer shrink-0 group select-none"
           onClick={() => {
@@ -55,7 +55,7 @@ export const MarketplaceNavbar: React.FC<MarketplaceNavbarProps> = ({
           <div className="flex flex-col text-left">
             <span className="font-brush text-lg sm:text-xl font-extrabold text-[#1A1615] tracking-tight leading-tight">KOPKARSAI</span>
             <span className="text-[10px] sm:text-[11px] font-sans font-medium text-[#83273B] leading-tight block truncate max-w-[140px] sm:max-w-none">
-              Koperasi Digital KOPKAR SAI
+              Koperasi Digital KOPKARSAI
             </span>
           </div>
         </div>

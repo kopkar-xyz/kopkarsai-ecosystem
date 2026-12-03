@@ -36,10 +36,10 @@ export const ProductDetailSpecsCard: React.FC<ProductDetailSpecsCardProps> = ({
     <div className="space-y-3.5 select-none">
       {/* Header Spesifikasi */}
       <div className="flex items-center gap-2.5 pb-2 border-b border-[#F0EBDC]">
-        <div className="w-7 h-7 rounded-lg bg-[#EAF4EE] text-[#165239] flex items-center justify-center font-bold text-xs">
+        <div className="w-7 h-7 rounded-lg bg-[#EAF4EE] text-[#165239] flex items-center justify-center font-medium text-xs">
           <Calendar size={14} />
         </div>
-        <h3 className="font-geist font-semibold text-[16px] text-[#18221D]">
+        <h3 className="font-geist font-medium text-[16px] text-[#18221D]">
           Spesifikasi Teknis &amp; Jadwal Pasokan
         </h3>
       </div>
@@ -54,7 +54,7 @@ export const ProductDetailSpecsCard: React.FC<ProductDetailSpecsCardProps> = ({
             <span className="text-[11px] text-[#7A867E] block">
               {item.label}
             </span>
-            <span className="text-[13px] font-semibold text-[#18221D] block mt-0.5">
+            <span className="text-[13px] font-medium text-[#18221D] block mt-0.5">
               {item.value}
             </span>
           </div>

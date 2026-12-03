@@ -1,4 +1,4 @@
-@tailwind base;
+﻿@tailwind base;
 @tailwind components;
 @tailwind utilities;
 
@@ -104,7 +104,7 @@
 }
 
 /* ==========================================================================
-   Kategori Utama KopKar SAI (Slicing 1:1 dari Kategori utama Kopkarsai)
+   Kategori Utama KOPKARSAI (Slicing 1:1 dari Kategori utama Kopkarsai)
    ========================================================================== */
 :root {
   --page: #f7f2e9;

@@ -62,10 +62,6 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
             Mitra: {product.supplierName}
           </p>
 
-          <p className="text-xs text-[#665E60] leading-relaxed mb-4">
-            {product.description}
-          </p>
-
           {/* Ingredients */}
           {product.ingredients && (
             <div className="bg-[#FAF6F0] rounded-2xl p-3 mb-4 border border-[#EAE3D5]">
