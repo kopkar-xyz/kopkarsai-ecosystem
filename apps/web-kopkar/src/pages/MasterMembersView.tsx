@@ -15,6 +15,7 @@ import { logAdminChange } from '../features/audit/data/adminChangeLog';
 import { ConfirmActionModal } from '../components/ui/ConfirmActionModal';
 import { PageChangeLogCard } from '../features/audit/components/PageChangeLogCard';
 import { ModalPortal } from '../components/ui/ModalPortal';
+import { TablePagination } from '../components/ui/TablePagination';
 
 export type MasterMemberRole = 'ANGGOTA' | 'SUPPLIER' | 'KEPALA_TOKO' | 'ADMIN_TOKO';
 
@@ -170,6 +171,8 @@ export const MasterMembersView: React.FC = () => {
   const [unitFilter, setUnitFilter] = useState<'ALL' | 'SAI-B' | 'SAI-T'>('ALL');
   const [roleFilter, setRoleFilter] = useState<'ALL' | MasterMemberRole>('ALL');
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'AKTIF' | 'NONAKTIF'>('ALL');
+  const [page, setPage] = useState(1);
+  const PAGE_SIZE = 8;
   const [showAddForm, setShowAddForm] = useState(false);
   const [newNik, setNewNik] = useState('');
   const [newName, setNewName] = useState('');
@@ -635,7 +638,9 @@ export const MasterMembersView: React.FC = () => {
                   </td>
                 </tr>
               ) : (
-                filtered.map((m) => (
+                filtered
+                  .slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
+                  .map((m) => (
                   <tr key={m.id} className="hover:bg-[#FAF8F2]/60 transition-colors">
                     <td className="py-3.5 px-4">
                       <div className="font-medium text-[#18221D] tabular-nums">{m.nik}</div>
@@ -724,6 +729,13 @@ export const MasterMembersView: React.FC = () => {
             </tbody>
           </table>
         </div>
+        <TablePagination
+          totalItems={filtered.length}
+          page={page}
+          pageSize={PAGE_SIZE}
+          onPageChange={setPage}
+          itemLabel="anggota"
+        />
       </div>
 
       {/* Modal Ubah Role (Admin Toko) */}

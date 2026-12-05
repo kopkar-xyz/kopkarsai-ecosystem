@@ -4,7 +4,6 @@ import {
   ArrowUpRight,
   Download,
   FileSpreadsheet,
-  Layers,
   Package,
   Plus,
   Search,
@@ -21,6 +20,7 @@ import { ProductCatalogPreviewCard } from '../features/products/components/Produ
 import {
   SupplierDirectoryGrid,
   buildSupplierSummaries,
+  isStoreProductGroup,
 } from '../features/products/components/SupplierDirectoryGrid';
 import { FilterCountPill } from '../components/ui/FilterCountPill';
 import { CATALOG_PRODUCTS } from '../features/products/data/catalogProductsData';
@@ -31,7 +31,6 @@ import {
   loadProductStatusMap,
   saveCustomCatalogProduct,
 } from '../features/products/data/productStatusStore';
-import { ProductBundlingModal } from '../features/products/components/ProductBundlingModal';
 import { ProductBulkImportModal } from '../features/products/components/ProductBulkImportModal';
 import { StoProductFormModal } from '../features/sto/components/StoProductFormModal';
 import { loadStoItems, saveStoItems } from '../features/sto/data/stoData';
@@ -60,7 +59,6 @@ export const ProductsView: React.FC = () => {
   const [unitFilter, setUnitFilter] = useState<'ALL' | 'SAI-B' | 'SAI-T'>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [previewProductId, setPreviewProductId] = useState<string>('');
-  const [isBundleOpen, setIsBundleOpen] = useState(false);
   const [isBulkImportOpen, setIsBulkImportOpen] = useState(false);
   const [isAddStoreProductOpen, setIsAddStoreProductOpen] = useState(false);
   const [customProducts, setCustomProducts] = useState<ProductItem[]>(loadCustomCatalogProducts);
@@ -88,7 +86,7 @@ export const ProductsView: React.FC = () => {
   }));
 
   const scopedProducts = isSupplier
-    ? allProducts.filter((p) => p.supplier === supplierOwnerName)
+    ? allProducts.filter((p) => p.supplier === supplierOwnerName).slice(0, 3)
     : allProducts;
 
   const supplierOptions = useMemo(() => {
@@ -137,7 +135,18 @@ export const ProductsView: React.FC = () => {
 
   const supplierScopedProducts =
     !isSupplier && selectedSupplier !== 'ALL'
-      ? scopedProducts.filter((p) => (p.supplier || 'Toko Fisik KOPKARSAI') === selectedSupplier)
+      ? (() => {
+          if (isStoreProductGroup(selectedSupplier)) {
+            return scopedProducts.filter(
+              (p) =>
+                isStoreProductGroup(p.supplier || 'Toko Fisik KOPKARSAI') ||
+                p.productType === 'Sembako'
+            );
+          }
+          return scopedProducts
+            .filter((p) => (p.supplier || 'Toko Fisik KOPKARSAI') === selectedSupplier)
+            .slice(0, 3);
+        })()
       : scopedProducts;
 
   const activeCount = supplierScopedProducts.filter((p) => getStatus(p) === 'AKTIF').length;
@@ -198,15 +207,13 @@ export const ProductsView: React.FC = () => {
     );
   };
 
-  const isStoreOwnedView =
-    selectedSupplier === 'Produksi Sendiri' ||
-    selectedSupplier.toLowerCase().includes('toko');
+  const isStoreOwnedView = isStoreProductGroup(selectedSupplier);
 
   const externalSupplierCount = supplierOptions.filter(
-    ([s]) => s !== 'Produksi Sendiri' && !s.toLowerCase().includes('toko')
+    ([s]) => !isStoreProductGroup(s)
   ).length;
   const hasStoreOwned = supplierOptions.some(
-    ([s]) => s === 'Produksi Sendiri' || s.toLowerCase().includes('toko')
+    ([s]) => isStoreProductGroup(s)
   );
 
   return (
@@ -223,7 +230,7 @@ export const ProductsView: React.FC = () => {
             className="flex items-center gap-1.5 text-xs font-sans font-medium text-[#14261E] hover:text-[#1F5C45] transition-colors cursor-pointer"
           >
             <ArrowLeft size={14} />
-            <span>Kembali ke Katalog &amp; Mitra</span>
+            <span>Kembali ke Toko &amp; Catering</span>
           </button>
         </div>
       )}
@@ -309,10 +316,10 @@ export const ProductsView: React.FC = () => {
           <div className="bg-white rounded-2xl border border-[#EAE4D3] p-4 sm:p-5 flex items-center justify-between gap-3 shadow-2xs">
             <div className="min-w-0">
               <div className="text-[11px] sm:text-[12px] font-normal text-[#526058]">
-                Katalog &amp; Mitra Supplier
+                Produk Toko &amp; Catering
               </div>
               <div className="text-[22px] sm:text-[26px] font-normal text-[#18221D] leading-tight mt-1 tabular-nums">
-                {externalSupplierCount} Mitra · {scopedProducts.length} SKU
+                {externalSupplierCount} Catering · {scopedProducts.length} SKU
               </div>
               <div className="text-[10.5px] sm:text-[11.5px] font-normal text-[#15803D] mt-1">
                 {activeCount} aktif etalase · {curationCount} antrean kurasi{hasStoreOwned ? ' · + Produk Toko' : ''}
@@ -373,20 +380,20 @@ export const ProductsView: React.FC = () => {
                   ? `Katalog Produk Saya — ${supplierOwnerName}`
                   : viewMode === 'PRODUCTS' && selectedSupplier !== 'ALL'
                     ? isStoreOwnedView
-                      ? `Produk Toko KOPKARSAI — ${selectedSupplier}`
-                      : `Produk Mitra — ${selectedSupplier}`
-                    : 'Manajemen Katalog Toko & Mitra'}
+                      ? `Produk Toko (Non-Konsinyasi) — ${selectedSupplier}`
+                      : `Produk Catering — ${selectedSupplier}`
+                    : 'Manajemen Toko & Catering'}
               </h2>
             </div>
             <p className="text-[12px] font-normal text-[#7A867E] mt-0.5">
               {isAdmin
                 ? viewMode === 'SUPPLIERS'
-                  ? `Menampilkan ${hasStoreOwned ? 'produk toko sendiri dan ' : ''}${externalSupplierCount} mitra supplier · Klik kartu untuk mengelola daftar produk, harga, dan diskonnya.`
+                  ? `Menampilkan ${hasStoreOwned ? 'Produk Toko (Non-Konsinyasi & Sembako) dan ' : ''}${externalSupplierCount} mitra catering · Klik kartu untuk mengelola daftar produk.`
                   : `Menampilkan produk ${selectedSupplier === 'ALL' ? 'seluruh katalog' : selectedSupplier} · Klik Pratinjau atau Kelola untuk mengatur produk.`
                 : isSupplier
                   ? `Kelola portofolio produk milik ${supplierOwnerName}, pantau antrean kurasi, atau ajukan produk baru.`
                   : viewMode === 'SUPPLIERS'
-                    ? `Menampilkan ${hasStoreOwned ? 'produk toko sendiri dan ' : ''}${externalSupplierCount} mitra supplier · Klik kartu untuk memantau daftar produknya.`
+                    ? `Menampilkan ${hasStoreOwned ? 'Produk Toko (Non-Konsinyasi & Sembako) dan ' : ''}${externalSupplierCount} mitra catering · Klik kartu untuk memantau daftar produknya.`
                     : `Memantau produk ${selectedSupplier === 'ALL' ? 'seluruh katalog' : selectedSupplier} lintas gerai.`}
             </p>
           </div>
@@ -425,14 +432,6 @@ export const ProductsView: React.FC = () => {
                     </button>
                   </>
                 )}
-                <button
-                  type="button"
-                  onClick={() => setIsBundleOpen(true)}
-                  className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#165239]/30 bg-[#EAF4EE] hover:bg-[#D4E7DA] text-[#165239] font-medium text-[12px] transition-colors cursor-pointer whitespace-nowrap"
-                >
-                  <Layers className="w-3.5 h-3.5" />
-                  <span>{viewMode === 'SUPPLIERS' ? 'Paket Bundling' : 'Promo & Bundling'}</span>
-                </button>
               </>
             )}
 
@@ -616,8 +615,8 @@ export const ProductsView: React.FC = () => {
 
           return (
             <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
-              <div className="xl:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                {filteredProducts.map((prod) => {
+              <div className={`xl:col-span-8 grid gap-3.5 ${isSupplier ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-2'}`}>
+                {(isSupplier ? filteredProducts.slice(0, 3) : filteredProducts).map((prod) => {
                   const stoMatch = findStoFor(prod);
                   const hpp = stoMatch?.hpp ?? Math.round(prod.price * 0.8);
                   const marginPct =
@@ -634,6 +633,7 @@ export const ProductsView: React.FC = () => {
                       sanctionBlock={sanctionBlockMap[prod.id]}
                       isSelected={activePreview?.id === prod.id}
                       canManage={isAdmin}
+                      layout={isSupplier ? 'horizontal' : 'grid'}
                       onSelectPreview={() => setPreviewProductId(prod.id)}
                       onOpenDetail={() => {
                         setSelectedProductId(prod.id);
@@ -664,13 +664,6 @@ export const ProductsView: React.FC = () => {
         })()
       )}
 
-      <ProductBundlingModal
-        isOpen={isBundleOpen}
-        onClose={() => setIsBundleOpen(false)}
-        products={allProducts}
-        actorName={currentUser.name}
-        actorRole={currentUser.roleLabel}
-      />
       <ProductBulkImportModal
         isOpen={isBulkImportOpen}
         onClose={() => setIsBulkImportOpen(false)}

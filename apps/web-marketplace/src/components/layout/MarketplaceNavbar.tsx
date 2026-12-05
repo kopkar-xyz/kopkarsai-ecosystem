@@ -1,5 +1,5 @@
-﻿import React from 'react';
-import { Search, ShoppingBag, Bell } from 'lucide-react';
+import React from 'react';
+import { Search, ShoppingCart, Bell } from 'lucide-react';
 import { BrandLogo } from '../brand/BrandLogo';
 import { RoutePath } from '../../app/router';
 import { UserProfile } from '../../types/auth';
@@ -124,7 +124,7 @@ export const MarketplaceNavbar: React.FC<MarketplaceNavbarProps> = ({
               aria-label="Keranjang Pesanan"
               className="relative flex items-center justify-center p-2 text-[#665E60] hover:text-[#83273B] hover:bg-[#F1EDE7] rounded-full transition-colors cursor-pointer"
             >
-              <ShoppingBag className="w-5 h-5" />
+              <ShoppingCart className="w-5 h-5" />
               {cartCount > 0 && (
                 <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 bg-[#83273B] text-white text-[10px] font-semibold rounded-full flex items-center justify-center shadow-sm">
                   {cartCount}

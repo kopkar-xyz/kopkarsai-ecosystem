@@ -1,5 +1,5 @@
-﻿import React from 'react';
-import { Search, ShoppingBag, Sparkles } from 'lucide-react';
+import React from 'react';
+import { Search, ShoppingCart, Sparkles } from 'lucide-react';
 import { BrandLogo } from '../brand/BrandLogo';
 
 interface HeaderProps {
@@ -71,7 +71,7 @@ export const Header: React.FC<HeaderProps> = ({
             className="relative p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors border border-white/20"
             aria-label="Buka Keranjang"
           >
-            <ShoppingBag className="w-5 h-5" />
+            <ShoppingCart className="w-5 h-5" />
             {cartCount > 0 && (
               <span className="absolute -top-1 -right-1 bg-[#DC4C70] text-white text-[11px] font-bold w-5 h-5 rounded-full flex items-center justify-center shadow-sm animate-pulse">
                 {cartCount}

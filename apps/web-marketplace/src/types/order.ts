@@ -32,6 +32,7 @@ export interface Order {
   poPickupDate?: string;
   isGaPriority: boolean;
   paymentMethod: PaymentMethod;
+  paymentStatus?: 'PAID' | 'UNPAID';
   status: OrderStatus;
   items: OrderItem[];
   totalAmount: number;

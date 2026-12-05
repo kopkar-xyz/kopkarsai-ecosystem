@@ -36,6 +36,7 @@ const FALLBACK_IMAGE =
 const SUPPLIER_AVATAR_MAP: Record<string, string> = {
   'Dapur Oishi Mitra': '/images/suppliers/dapur-oishi.jpg',
   'Kedai Kopi Sahabat': '/images/suppliers/kedai-kopi.jpg',
+  'Produk Toko': '/images/suppliers/produksi-sendiri.jpg',
   'Produksi Sendiri': '/images/suppliers/produksi-sendiri.jpg',
   'Toko Fisik KOPKARSAI': '/images/suppliers/produksi-sendiri.jpg',
   'Tani Makmur Sejahtera': '/images/suppliers/tani-makmur.jpg',
@@ -58,6 +59,16 @@ const SUPPLIER_AVATARS: Record<string, string> = {
     'https://images.unsplash.com/photo-1542838132-92c53300491e?w=240&auto=format&fit=crop&q=80',
 };
 
+export function isStoreProductGroup(supplierName: string): boolean {
+  const lower = supplierName.toLowerCase();
+  return (
+    supplierName === 'Produk Toko' ||
+    supplierName === 'Produksi Sendiri' ||
+    lower.includes('toko') ||
+    lower.includes('tani makmur')
+  );
+}
+
 export function buildSupplierSummaries(
   products: ProductItem[],
   stoItems: StoStockItem[],
@@ -65,7 +76,11 @@ export function buildSupplierSummaries(
 ): SupplierSummaryCardData[] {
   const map = new Map<string, ProductItem[]>();
   products.forEach((p) => {
-    const sup = p.supplier || 'Toko Fisik KOPKARSAI';
+    const rawSup = p.supplier || 'Toko Fisik KOPKARSAI';
+    const sup =
+      isStoreProductGroup(rawSup) || p.productType === 'Sembako'
+        ? 'Produk Toko'
+        : rawSup;
     const list = map.get(sup) ?? [];
     list.push(p);
     map.set(sup, list);
@@ -73,7 +88,11 @@ export function buildSupplierSummaries(
 
   return Array.from(map.entries())
     .sort((a, b) => a[0].localeCompare(b[0]))
-    .map(([supplierName, list]) => {
+    .map(([supplierName, rawList]) => {
+      const isStoreOwned =
+        isStoreProductGroup(supplierName) ||
+        rawList.every((p) => p.productType === 'Sembako');
+      const list = isStoreOwned ? rawList : rawList.slice(0, 3);
       const units = Array.from(new Set(list.map((p) => p.unit))).sort();
       const activeCount = list.filter((p) => getStatus(p) === 'AKTIF').length;
       const curationCount = list.filter((p) => getStatus(p) === 'KURASI').length;
@@ -81,10 +100,10 @@ export function buildSupplierSummaries(
       const poEligibleCount = list.filter((p) => p.productType === 'Makanan Basah').length;
       const categories = Array.from(new Set(list.map((p) => p.productType)));
 
-      const stoMatched = stoItems.filter(
-        (s) =>
-          s.supplierName === supplierName ||
-          (supplierName === 'Produksi Sendiri' && s.supplierName.toLowerCase().includes('toko'))
+      const stoMatched = stoItems.filter((s) =>
+        isStoreOwned
+          ? isStoreProductGroup(s.supplierName) || s.productType === 'Sembako'
+          : s.supplierName === supplierName
       );
       const totalStoUnits =
         stoMatched.length > 0
@@ -101,8 +120,6 @@ export function buildSupplierSummaries(
       const minPrice = prices.length > 0 ? Math.min(...prices) : 0;
       const maxPrice = prices.length > 0 ? Math.max(...prices) : 0;
 
-      const isStoreOwned =
-        supplierName === 'Produksi Sendiri' || supplierName.toLowerCase().includes('toko');
       const avatarUrl =
         SUPPLIER_AVATARS[supplierName] ??
         list.find((p) => p.image)?.image ??
@@ -160,11 +177,11 @@ export const SupplierDirectoryGrid: React.FC<SupplierDirectoryGridProps> = ({
             <div className="flex items-center gap-2">
               <Store className="w-4 h-4 text-[#165239]" />
               <h3 className="text-[13.5px] font-medium text-[#18221D]">
-                Produk Toko KOPKARSAI (Milik Sendiri)
+                Produk Toko (Non-Konsinyasi)
               </h3>
             </div>
             <span className="text-[11px] text-[#7A867E]">
-              Dikelola langsung oleh Admin Toko tanpa alur kurasi mitra
+              Produk milik toko &amp; barang kering/sembako (termasuk beras) · bukan produk catering
             </span>
           </div>
 
@@ -199,7 +216,7 @@ export const SupplierDirectoryGrid: React.FC<SupplierDirectoryGridProps> = ({
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#EAF4EE] text-[#165239] text-[10.5px] font-medium">
                           <Store className="w-3 h-3" />
-                          Milik Toko Koperasi
+                          Produk Toko (Non-Konsinyasi)
                         </span>
                         <span className="text-[11px] text-[#7A867E] truncate">
                           {sup.categories.join(' · ')}
@@ -281,23 +298,23 @@ export const SupplierDirectoryGrid: React.FC<SupplierDirectoryGridProps> = ({
         </section>
       )}
 
-      {/* Blok Bawah — Direktori Mitra Supplier */}
+      {/* Blok Bawah — Produk Catering & Mitra (Konsinyasi / Makanan Basah) */}
       <section className="space-y-2.5">
         <div className="flex items-center justify-between gap-2 px-1">
           <div className="flex items-center gap-2">
             <Users className="w-4 h-4 text-[#165239]" />
             <h3 className="text-[13.5px] font-medium text-[#18221D]">
-              Direktori Mitra Supplier ({externalSuppliers.length} Mitra)
+              Produk Catering (Konsinyasi) · {externalSuppliers.length} Mitra
             </h3>
           </div>
           <span className="text-[11px] text-[#7A867E]">
-            Klik kartu mitra untuk melihat katalog &amp; status kurasi produknya
+            Klik kartu mitra catering/makanan basah untuk melihat katalog &amp; status kurasi
           </span>
         </div>
 
         {externalSuppliers.length === 0 ? (
           <div className="bg-white rounded-2xl border border-[#EAE4D3] p-8 text-center text-[13px] text-[#7A867E]">
-            Tidak ada mitra supplier eksternal yang cocok dengan filter atau pencarian.
+            Tidak ada mitra catering yang cocok dengan filter atau pencarian.
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
@@ -346,7 +363,7 @@ export const SupplierDirectoryGrid: React.FC<SupplierDirectoryGridProps> = ({
                 <div className="absolute bottom-2.5 left-3.5 right-3.5 flex items-center justify-between gap-2 text-white">
                   <span className="inline-flex items-center gap-1.5 text-[11px] font-medium bg-black/35 backdrop-blur-xs px-2.5 py-0.5 rounded-lg">
                     <Store className="w-3 h-3" />
-                    <span>{sup.isStoreOwned ? 'Produk Toko Koperasi' : 'Mitra Supplier'}</span>
+                    <span>{sup.isStoreOwned ? 'Produk Toko (Non-Konsinyasi)' : 'Mitra Catering'}</span>
                   </span>
                   <span className="inline-flex items-center gap-1 text-[11.5px] font-medium bg-black/35 backdrop-blur-xs px-2 py-0.5 rounded-lg tabular-nums">
                     <Star className="w-3 h-3 fill-[#F2C94C] text-[#F2C94C]" />

@@ -12,8 +12,10 @@ interface StoStockEntryModalProps {
   existingStoItems: StoStockItem[];
   onSaveStockEntry: (payload: {
     product: ProductItem;
+    stockGudang: number;
     stockEtalase: number;
     stockOnline: number;
+    satuan: string;
     mode: 'ADD' | 'SET';
   }) => void;
 }
@@ -28,8 +30,10 @@ export const StoStockEntryModal: React.FC<StoStockEntryModalProps> = ({
   const [search, setSearch] = useState('');
   const [supplierFilter, setSupplierFilter] = useState<string>('ALL');
   const [selectedId, setSelectedId] = useState<string>(catalogProducts[0]?.id ?? '');
+  const [stockGudang, setStockGudang] = useState<number>(10);
   const [stockEtalase, setStockEtalase] = useState<number>(10);
   const [stockOnline, setStockOnline] = useState<number>(10);
+  const [satuan, setSatuan] = useState<string>('pcs');
   const [mode, setMode] = useState<'ADD' | 'SET'>('ADD');
 
   const supplierOptions = useMemo(
@@ -75,8 +79,10 @@ export const StoStockEntryModal: React.FC<StoStockEntryModalProps> = ({
     if (!selectedProduct) return;
     onSaveStockEntry({
       product: selectedProduct,
+      stockGudang: Math.max(0, stockGudang),
       stockEtalase: Math.max(0, stockEtalase),
       stockOnline: Math.max(0, stockOnline),
+      satuan,
       mode,
     });
     onClose();
@@ -107,7 +113,7 @@ export const StoStockEntryModal: React.FC<StoStockEntryModalProps> = ({
                 Input Stok Masuk (Goods Receipt)
               </h3>
               <p className="text-[11.5px] text-[#7A867E]">
-                Pilih produk dari daftar katalog/supplier lalu tentukan alokasi stok fisik &amp; online.
+                Pilih produk dari daftar katalog lalu tentukan alokasi stok gudang, fisik &amp; online.
               </p>
             </div>
           </div>
@@ -223,8 +229,20 @@ export const StoStockEntryModal: React.FC<StoStockEntryModalProps> = ({
           </div>
         </div>
 
-        {/* Input Kuantitas Fisik & Online */}
-        <div className="grid grid-cols-2 gap-3">
+        {/* Input Kuantitas Gudang, Fisik, Online & Satuan */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div>
+            <label className="block text-[11.5px] font-medium text-[#1D4ED8] mb-1">
+              Stok Gudang
+            </label>
+            <input
+              type="number"
+              min={0}
+              value={stockGudang}
+              onChange={(e) => setStockGudang(Math.max(0, Number(e.target.value) || 0))}
+              className="w-full h-10 px-3 rounded-xl bg-[#EFF6FF] border border-[#BFDBFE] text-[13px] font-medium text-[#1D4ED8] tabular-nums focus:outline-none focus:border-[#2563EB]"
+            />
+          </div>
           <div>
             <label className="block text-[11.5px] font-medium text-[#526058] mb-1">
               Stok Fisik (Etalase)
@@ -249,12 +267,29 @@ export const StoStockEntryModal: React.FC<StoStockEntryModalProps> = ({
               className="w-full h-10 px-3 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] text-[13px] font-medium text-[#B45309] tabular-nums focus:outline-none focus:border-[#D97706]"
             />
           </div>
+          <div>
+            <label className="block text-[11.5px] font-medium text-[#526058] mb-1">
+              Satuan
+            </label>
+            <select
+              value={satuan}
+              onChange={(e) => setSatuan(e.target.value)}
+              className="w-full h-10 px-2.5 rounded-xl bg-[#FAF8F2] border border-[#EAE4D3] text-[12.5px] font-medium text-[#18221D] focus:outline-none focus:border-[#165239]"
+            >
+              <option value="pcs">pcs</option>
+              <option value="porsi">porsi</option>
+              <option value="box">box</option>
+              <option value="botol">botol</option>
+              <option value="sak">sak</option>
+              <option value="bungkus">bungkus</option>
+            </select>
+          </div>
         </div>
 
         {/* Footer */}
         <div className="pt-2 border-t border-[#F0EBDC] flex items-center justify-between gap-3">
           <span className="text-[11.5px] text-[#7A867E] tabular-nums">
-            Total input: <strong className="text-[#165239]">{stockEtalase + stockOnline} pcs</strong>
+            Total input: <strong className="text-[#165239]">{stockGudang + stockEtalase + stockOnline} {satuan}</strong>
           </span>
           <div className="flex items-center gap-2">
             <button

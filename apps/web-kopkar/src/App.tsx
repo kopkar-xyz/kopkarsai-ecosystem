@@ -6,6 +6,7 @@ import { OrdersView } from './pages/OrdersView';
 import { StoreSettingsView } from './pages/StoreSettingsView';
 import { StoManagementView } from './pages/StoManagementView';
 import { ProductsView } from './pages/ProductsView';
+import { PromosManagementView } from './pages/PromosManagementView';
 import { ProductSubmissionView } from './pages/ProductSubmissionView';
 import { ProductDetailView } from './pages/ProductDetailView';
 import { FinancialView } from './pages/FinancialView';
@@ -35,6 +36,8 @@ export const App: React.FC = () => {
         return <StoManagementView />;
       case '/products':
         return <ProductsView />;
+      case '/promos':
+        return <PromosManagementView />;
       case '/products/new':
         return <ProductSubmissionView />;
       case '/products/detail':

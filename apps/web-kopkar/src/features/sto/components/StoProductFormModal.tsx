@@ -40,16 +40,10 @@ export const StoProductFormModal: React.FC<StoProductFormModalProps> = ({
   );
   const [hpp, setHpp] = useState<number>(initialData?.hpp ?? 0);
   const [sellingPrice, setSellingPrice] = useState<number>(initialData?.sellingPrice ?? 0);
-  const [originalPrice, setOriginalPrice] = useState<number>(initialData?.originalPrice ?? 0);
   const [stockEtalase, setStockEtalase] = useState<number>(initialData?.stockEtalase ?? 0);
   const [stockIchibasai, setStockIchibasai] = useState<number>(initialData?.stockIchibasai ?? 0);
 
   if (!isOpen) return null;
-
-  const discountPct =
-    originalPrice > sellingPrice && sellingPrice > 0
-      ? Math.round(((originalPrice - sellingPrice) / originalPrice) * 100)
-      : 0;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -74,9 +68,9 @@ export const StoProductFormModal: React.FC<StoProductFormModalProps> = ({
           .filter(Boolean),
         isPerishable: productType === 'Makanan Basah' || productType === 'Minuman',
         hpp: Math.max(0, hpp),
-        originalPrice: originalPrice > sellingPrice ? originalPrice : undefined,
+        originalPrice: initialData?.originalPrice,
         sellingPrice: Math.max(0, sellingPrice),
-        discountPct: discountPct > 0 ? discountPct : undefined,
+        discountPct: initialData?.discountPct,
         qtyIncoming: total,
         stockEtalase: hideStockAllocation ? (initialData?.stockEtalase ?? 0) : Math.max(0, stockEtalase),
         stockIchibasai: hideStockAllocation ? (initialData?.stockIchibasai ?? 0) : Math.max(0, stockIchibasai),
@@ -212,14 +206,9 @@ export const StoProductFormModal: React.FC<StoProductFormModalProps> = ({
             <span className="text-[11px] font-medium uppercase tracking-wider text-[#7A867E]">
               Harga &amp; Tampilan
             </span>
-            {discountPct > 0 && (
-              <span className="px-2 py-0.5 rounded-md bg-[#EAF4EE] text-[#15803D] text-[10.5px] font-medium">
-                Diskon {discountPct}%
-              </span>
-            )}
           </div>
 
-          <div className={`grid gap-3 ${hideStockAllocation ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-2 sm:grid-cols-5'}`}>
+          <div className={`grid gap-3 ${hideStockAllocation ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-2 sm:grid-cols-4'}`}>
             <div>
               <label className="block text-[11.5px] font-medium text-[#526058] mb-1">
                 Harga Beli / HPP (Rp) *
@@ -246,19 +235,6 @@ export const StoProductFormModal: React.FC<StoProductFormModalProps> = ({
                 onChange={(e) => setSellingPrice(Number(e.target.value) || 0)}
                 placeholder="Contoh: 3500"
                 className="w-full h-9 px-3 rounded-lg bg-white border border-[#EAE4D3] text-[12.5px] font-medium text-[#165239] tabular-nums focus:outline-none focus:border-[#165239]"
-              />
-            </div>
-            <div>
-              <label className="block text-[11.5px] font-medium text-[#526058] mb-1">
-                Harga Coret (Opsional)
-              </label>
-              <input
-                type="number"
-                min={0}
-                value={originalPrice || ''}
-                onChange={(e) => setOriginalPrice(Number(e.target.value) || 0)}
-                placeholder="Opsional"
-                className="w-full h-9 px-3 rounded-lg bg-white border border-[#EAE4D3] text-[12.5px] tabular-nums focus:outline-none focus:border-[#165239]"
               />
             </div>
             {!hideStockAllocation && (

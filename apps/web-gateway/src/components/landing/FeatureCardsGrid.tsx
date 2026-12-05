@@ -1,9 +1,8 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import { X, Sparkles, CheckCircle2, ArrowUpRight } from 'lucide-react';
 import clsx from 'clsx';
 import cardKoperasiBg from '../../assets/illustrations/card-koperasi-bg.jpg';
 import cardMarketplaceBg from '../../assets/illustrations/card-marketplace-bg.jpg';
-import cardBenefitBg from '../../assets/illustrations/card-benefit-bg.jpg';
 import { gatewayServices } from '../../config/services';
 
 export interface FeatureAppCard {
@@ -103,36 +102,6 @@ export const FeatureCardsGrid: React.FC = () => {
         lineColor: 'bg-[#BD3A53]/40',
       },
     },
-    {
-      id: 'benefit',
-      number: '03',
-      title: 'Coming Soon',
-      description: 'Coming soon system',
-      shortDescription: 'Segera hadir layanan baru',
-      kanji: '近日公開',
-      mobileKanji: '近',
-      mobileWideKanjiBadge: '近日公開',
-      isComingSoon: true,
-      onClick: () => setIsBenefitModalOpen(true),
-      bgImage: cardBenefitBg,
-      bgImageAlt: 'Latar Belakang Hadiah & Benefit Anggota',
-      theme: {
-        bgLight: 'bg-[#FFF6EE]',
-        bgTint: 'bg-[#FFF6EE]/90',
-        borderLight: 'border-amber-200/80',
-        shadowLight: 'shadow-[0_8px_30px_-8px_rgba(168,74,28,0.12)]',
-        hoverShadow: 'hover:shadow-[0_20px_40px_-10px_rgba(168,74,28,0.3)]',
-        ringFocus: 'focus-visible:ring-amber-400',
-        numberColor: 'text-[#A84A1C]',
-        titleColor: 'text-[#A84A1C]',
-        descColor: 'text-[#4E392F]',
-        kanjiColor: 'text-[#A84A1C]/40',
-        mobileKanjiColor: 'text-[#A84A1C]/40',
-        arrowColor: 'text-[#A84A1C]',
-        arrowStroke: '#A84A1C',
-        lineColor: 'bg-[#A84A1C]/40',
-      },
-    },
   ];
 
   const isOddTotal = featureApps.length % 2 !== 0;
@@ -141,9 +110,9 @@ export const FeatureCardsGrid: React.FC = () => {
     <>
       <section
         aria-label="Pilihan Layanan KOPKARSAI"
-        className="w-full max-w-6xl mx-auto mt-1 sm:mt-2 mb-0 px-2 sm:px-4 z-10"
+        className="w-full max-w-4xl mx-auto mt-1 sm:mt-2 mb-0 px-2 sm:px-4 z-10"
       >
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4 md:gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 md:gap-6">
           {featureApps.map((app, index) => {
             const isLastCard = index === featureApps.length - 1;
             const isWideOnMobile = isOddTotal && isLastCard;

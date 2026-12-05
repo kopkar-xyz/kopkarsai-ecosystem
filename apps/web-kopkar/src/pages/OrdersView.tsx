@@ -10,7 +10,6 @@ import {
   type OrderStatusFilter,
 } from '../features/orders/components/OrdersFilterToolbar';
 import { KopkarOrderQueueCard } from '../features/orders/components/KopkarOrderQueueCard';
-import { KopkarQrScanModal } from '../features/orders/components/KopkarQrScanModal';
 import {
   KopkarSubstitutionModal,
   type OrderAdjustmentPayload,
@@ -44,12 +43,11 @@ export const OrdersView: React.FC = () => {
 
   const [selectedDate, setSelectedDate] = useState('2026-11-24');
   const [orders, setOrders] = useState<KopkarOrder[]>(INITIAL_KOPKAR_ORDERS);
-  const [statusFilter, setStatusFilter] = useState<OrderStatusFilter>('ALL');
+  const [statusFilter, setStatusFilter] = useState<OrderStatusFilter>('MENUNGGU');
   const [kindFilter, setKindFilter] = useState<OrderKindFilter>('ALL');
   const [priorityFilter, setPriorityFilter] = useState<OrderPriorityFilter>('ALL');
   const [unitFilter, setUnitFilter] = useState<'ALL' | 'SAI-B' | 'SAI-T'>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
-  const [isQrOpen, setIsQrOpen] = useState(false);
   const [audioPlayed, setAudioPlayed] = useState(false);
   const [audioEnabled, setAudioEnabled] = useState(true);
   const [detailOrderId, setDetailOrderId] = useState<string | null>(null);
@@ -242,26 +240,6 @@ export const OrdersView: React.FC = () => {
     }
   };
 
-  const togglePoSegregated = (orderId: string) => {
-    const target = orders.find((o) => o.id === orderId);
-    const nextVal = !target?.poSegregated;
-    setOrders((prev) =>
-      prev.map((o) => (o.id === orderId ? { ...o, poSegregated: nextVal } : o))
-    );
-    if (target) {
-      logAdminChange({
-        scope: 'orders',
-        actorName: currentUser.name,
-        actorRole: currentUser.roleLabel,
-        action: 'Segregasi Rak PO',
-        target: target.invoiceNumber,
-        detail: nextVal
-          ? `Dipisahkan ke Rak PO a.n. ${target.customerName}`
-          : 'Tanda segregasi Rak PO dilepas',
-      });
-    }
-  };
-
   const confirmPo = (orderId: string, confirmed: boolean, reason?: string) => {
     const target = orders.find((o) => o.id === orderId);
     setOrders((prev) =>
@@ -307,7 +285,6 @@ export const OrdersView: React.FC = () => {
           audioEnabled={audioEnabled}
           onToggleAudioEnabled={() => setAudioEnabled((v) => !v)}
           onPlayAudio={playIrasshaimaseAudio}
-          onOpenQr={() => setIsQrOpen(true)}
           onExportCsv={() => exportSalesReportExcel(scopedOrders)}
         />
 
@@ -394,20 +371,12 @@ export const OrdersView: React.FC = () => {
                   confirmPo(id, false, reason);
                 }
               }}
-              onTogglePoSegregated={togglePoSegregated}
               onDispatchWaPo={handleDispatchWaPo}
               onViewDetail={(ordItem) => setDetailOrderId(ordItem.id)}
             />
           ))
         )}
       </div>
-
-      <KopkarQrScanModal
-        isOpen={isQrOpen}
-        onClose={() => setIsQrOpen(false)}
-        orders={orders}
-        onConfirmPickup={(id) => setStatus(id, 'SELESAI')}
-      />
 
       <KopkarSubstitutionModal
         isOpen={Boolean(substTarget)}

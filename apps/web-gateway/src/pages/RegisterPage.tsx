@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { ArrowLeft, Search, UserPlus } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Search, UserPlus } from 'lucide-react';
 import { GatewayShell } from '../components/layout/GatewayShell';
 import { GatewayAuthCard } from '../components/auth/GatewayAuthCard';
-import { RegisterKtpAndTerms } from '../components/auth/RegisterKtpAndTerms';
+import { RegisterStep2Payment } from '../components/auth/RegisterStep2Payment';
 import { RegisterSuccessCard } from '../components/auth/RegisterSuccessCard';
 import { useGatewayRouter } from '../router';
 import { useDesignVersion } from '../context/DesignVersionContext';
@@ -16,15 +16,23 @@ export const RegisterPage: React.FC = () => {
   const isV2 = version === 'v2';
   const isV3 = version === 'v3';
 
+  const [step, setStep] = useState<1 | 2>(1);
   const [formData, setFormData] = useState({
-    nik: '',
     fullName: '',
-    division: 'Unit SAI B',
-    whatsapp: '',
-    email: '',
+    gender: 'Laki-laki',
+    religion: 'Islam',
+    birthPlace: '',
+    birthDate: '',
+    address: '',
+    phone: '',
+    nik: '',
+    department: 'Unit SAI B',
+    ktpNumber: '',
+    salaryAccountNumber: '',
     agreed: false,
   });
-  const [ktpFileName, setKtpFileName] = useState<string | null>(null);
+  const [signatureDataUrl, setSignatureDataUrl] = useState<string | null>(null);
+  const [paymentProofName, setPaymentProofName] = useState<string | null>(null);
   const [fileError, setFileError] = useState<string>('');
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [showStatusCheck, setShowStatusCheck] = useState(false);
@@ -36,26 +44,35 @@ export const RegisterPage: React.FC = () => {
     rejectionReason?: string;
   } | null | 'NOT_FOUND'>(null);
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handlePaymentFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     if (!ALLOWED_TYPES.includes(file.type)) {
       setFileError('Format berkas wajib JPEG, PNG, atau WebP.');
-      setKtpFileName(null);
+      setPaymentProofName(null);
       return;
     }
     if (file.size > MAX_FILE_BYTES) {
       setFileError('Ukuran berkas maksimal 3 MB.');
-      setKtpFileName(null);
+      setPaymentProofName(null);
       return;
     }
     setFileError('');
-    setKtpFileName(file.name);
+    setPaymentProofName(file.name);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleNextStep = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.nik || !formData.fullName || !ktpFileName || !formData.agreed) return;
+    setFileError('');
+    setStep(2);
+  };
+
+  const handleSubmitFinal = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formData.agreed || !signatureDataUrl || !paymentProofName) {
+      setFileError('Mohon centang persetujuan AD/ART, isi tanda tangan, dan unggah bukti pembayaran QRIS Rp 25.000.');
+      return;
+    }
     try {
       const key = 'kopkar_member_registrations_v1';
       const raw = localStorage.getItem(key);
@@ -69,11 +86,19 @@ export const RegisterPage: React.FC = () => {
         id: `reg-${Date.now()}`,
         nik: normalizedNik,
         fullName: formData.fullName.trim(),
-        department: formData.division,
-        unit: formData.division.includes('SAI T') ? 'SAI-T' : 'SAI-B',
-        whatsapp: formData.whatsapp.trim(),
-        email: formData.email.trim(),
-        ktpFileName,
+        gender: formData.gender,
+        religion: formData.religion,
+        birthPlace: formData.birthPlace.trim(),
+        birthDate: formData.birthDate,
+        address: formData.address.trim(),
+        whatsapp: formData.phone.trim(),
+        department: formData.department,
+        unit: formData.department.includes('SAI T') ? 'SAI-T' : 'SAI-B',
+        ktpNumber: formData.ktpNumber.trim(),
+        salaryAccountNumber: formData.salaryAccountNumber.trim(),
+        signatureRecorded: true,
+        paymentProofName,
+        registrationFee: 25000,
         stageStatus: 'PENDING_ADMIN_VERIFICATION',
         status: 'Menunggu',
         submittedAt: new Date().toLocaleDateString('id-ID'),
@@ -132,7 +157,11 @@ export const RegisterPage: React.FC = () => {
     <GatewayShell>
       <GatewayAuthCard
         title="Registrasi Mandiri Anggota Karyawan"
-        subtitle="Formulir pendaftaran resmi KOPKARSAI (KK-SCR-002)"
+        subtitle={
+          step === 1
+            ? 'Langkah 1 dari 2 · Lengkapi Biodata Karyawan'
+            : 'Langkah 2 dari 2 · Persetujuan AD/ART, TTD & Pembayaran QRIS'
+        }
         maxWidthClass="max-w-2xl"
       >
         <div className="mb-4 pb-3 border-b border-[#EAE4D3]/70 flex flex-wrap items-center justify-between gap-2">
@@ -187,106 +216,250 @@ export const RegisterPage: React.FC = () => {
           </form>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            <div>
-              <label className="block text-xs font-semibold text-[#18221D] mb-1.5">
-                NIK Anggota KOPKARSAI *
-              </label>
-              <input
-                type="text"
-                required
-                placeholder="Contoh: SAI-2024-001"
-                value={formData.nik}
-                onChange={(e) => setFormData({ ...formData, nik: e.target.value })}
-                className="w-full h-10 px-3.5 rounded-xl border border-stone-200 bg-white text-xs text-[#18221D] focus:outline-none focus:border-[#165239]"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-[#18221D] mb-1.5">
-                Nama Lengkap Sesuai KTP *
-              </label>
-              <input
-                type="text"
-                required
-                placeholder="Nama lengkap"
-                value={formData.fullName}
-                onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                className="w-full h-10 px-3.5 rounded-xl border border-stone-200 bg-white text-xs text-[#18221D] focus:outline-none focus:border-[#165239]"
-              />
-            </div>
-          </div>
+        {step === 1 ? (
+          <form onSubmit={handleNextStep} className="space-y-3.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label className="block text-xs font-semibold text-[#18221D] mb-1">
+                  Nama Lengkap *
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="Nama lengkap sesuai KTP"
+                  value={formData.fullName}
+                  onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
+                  className="w-full h-10 px-3.5 rounded-xl border border-stone-200 bg-white text-xs text-[#18221D] focus:outline-none focus:border-[#165239]"
+                />
+              </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+              <div>
+                <label className="block text-xs font-semibold text-[#18221D] mb-1">
+                  NIK SAI *
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="Contoh: SAI-2024-001"
+                  value={formData.nik}
+                  onChange={(e) => setFormData({ ...formData, nik: e.target.value })}
+                  className="w-full h-10 px-3.5 rounded-xl border border-stone-200 bg-white text-xs text-[#18221D] focus:outline-none focus:border-[#165239]"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+              <div>
+                <label className="block text-xs font-semibold text-[#18221D] mb-1">
+                  Jenis Kelamin *
+                </label>
+                <select
+                  value={formData.gender}
+                  onChange={(e) => setFormData({ ...formData, gender: e.target.value })}
+                  className="w-full h-10 px-3 rounded-xl border border-stone-200 bg-white text-xs text-[#18221D]"
+                >
+                  <option value="Laki-laki">Laki-laki</option>
+                  <option value="Perempuan">Perempuan</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-[#18221D] mb-1">
+                  Agama *
+                </label>
+                <select
+                  value={formData.religion}
+                  onChange={(e) => setFormData({ ...formData, religion: e.target.value })}
+                  className="w-full h-10 px-3 rounded-xl border border-stone-200 bg-white text-xs text-[#18221D]"
+                >
+                  <option value="Islam">Islam</option>
+                  <option value="Kristen">Kristen</option>
+                  <option value="Katolik">Katolik</option>
+                  <option value="Hindu">Hindu</option>
+                  <option value="Buddha">Buddha</option>
+                  <option value="Konghucu">Konghucu</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-[#18221D] mb-1">
+                  Departemen *
+                </label>
+                <select
+                  value={formData.department}
+                  onChange={(e) => setFormData({ ...formData, department: e.target.value })}
+                  className="w-full h-10 px-3 rounded-xl border border-stone-200 bg-white text-xs text-[#18221D]"
+                >
+                  <option value="Unit SAI A">Unit SAI A</option>
+                  <option value="Unit SAI B">Unit SAI B</option>
+                  <option value="Unit SAI T">Unit SAI T</option>
+                  <option value="Produksi">Produksi</option>
+                  <option value="Quality Assurance">Quality Assurance</option>
+                  <option value="General Affairs">General Affairs</option>
+                  <option value="Engineering">Engineering</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label className="block text-xs font-semibold text-[#18221D] mb-1">
+                  Tempat Lahir *
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="Contoh: Surabaya"
+                  value={formData.birthPlace}
+                  onChange={(e) => setFormData({ ...formData, birthPlace: e.target.value })}
+                  className="w-full h-10 px-3.5 rounded-xl border border-stone-200 bg-white text-xs text-[#18221D]"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-[#18221D] mb-1">
+                  Tanggal Lahir *
+                </label>
+                <input
+                  type="date"
+                  required
+                  value={formData.birthDate}
+                  onChange={(e) => setFormData({ ...formData, birthDate: e.target.value })}
+                  className="w-full h-10 px-3.5 rounded-xl border border-stone-200 bg-white text-xs text-[#18221D]"
+                />
+              </div>
+            </div>
+
             <div>
-              <label className="block text-xs font-semibold text-[#18221D] mb-1.5">Unit / Divisi</label>
-              <select
-                value={formData.division}
-                onChange={(e) => setFormData({ ...formData, division: e.target.value })}
-                className="w-full h-10 px-3 rounded-xl border border-stone-200 bg-white text-xs text-[#18221D] focus:outline-none focus:border-[#165239]"
+              <label className="block text-xs font-semibold text-[#18221D] mb-1">
+                Alamat Lengkap *
+              </label>
+              <textarea
+                rows={2}
+                required
+                placeholder="Alamat domisili lengkap"
+                value={formData.address}
+                onChange={(e) => setFormData({ ...formData, address: e.target.value })}
+                className="w-full p-3 rounded-xl border border-stone-200 bg-white text-xs text-[#18221D] focus:outline-none focus:border-[#165239]"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+              <div>
+                <label className="block text-xs font-semibold text-[#18221D] mb-1">
+                  No. Telp / WhatsApp *
+                </label>
+                <input
+                  type="tel"
+                  required
+                  placeholder="0812xxxx"
+                  value={formData.phone}
+                  onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                  className="w-full h-10 px-3.5 rounded-xl border border-stone-200 bg-white text-xs text-[#18221D]"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-[#18221D] mb-1">
+                  No. KTP *
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="16 digit NIK KTP"
+                  value={formData.ktpNumber}
+                  onChange={(e) => setFormData({ ...formData, ktpNumber: e.target.value })}
+                  className="w-full h-10 px-3.5 rounded-xl border border-stone-200 bg-white text-xs text-[#18221D] tabular-nums"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-[#18221D] mb-1">
+                  No. Rekening Gaji *
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="Nomor rekening payroll"
+                  value={formData.salaryAccountNumber}
+                  onChange={(e) =>
+                    setFormData({ ...formData, salaryAccountNumber: e.target.value })
+                  }
+                  className="w-full h-10 px-3.5 rounded-xl border border-stone-200 bg-white text-xs text-[#18221D] tabular-nums"
+                />
+              </div>
+            </div>
+
+            <label className="flex items-start gap-2.5 p-3.5 rounded-xl bg-[#FAF8F2] border border-[#EAE4D3] cursor-pointer text-xs text-[#18221D]">
+              <input
+                type="checkbox"
+                required
+                checked={formData.agreed}
+                onChange={(e) => setFormData({ ...formData, agreed: e.target.checked })}
+                className="mt-0.5 rounded border-stone-300 text-[#065C2B] focus:ring-[#065C2B]"
+              />
+              <span className="leading-relaxed">
+                Saya menyetujui AD/ART KOPKARSAI dan bersedia diverifikasi oleh pihak yang berwenang
+              </span>
+            </label>
+
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => navigate('/login')}
+                className={`text-xs font-semibold hover:underline cursor-pointer text-left ${
+                  isV3 ? 'text-[#111814]' : isV2 ? 'text-[#83273B]' : 'text-[#BD3A53]'
+                }`}
               >
-                <option value="Unit SAI A">Unit SAI A</option>
-                <option value="Unit SAI B">Unit SAI B</option>
-                <option value="Produksi">Produksi</option>
-                <option value="Quality Assurance">Quality Assurance</option>
-                <option value="General Affairs">General Affairs</option>
-              </select>
+                Sudah punya akun? LOGIN
+              </button>
+              <button
+                type="submit"
+                className={`h-10 px-5 rounded-xl font-semibold text-xs flex items-center justify-center gap-2 cursor-pointer transition-colors ${
+                  isV3
+                    ? 'bg-[#F5C02E] hover:bg-[#E5AE19] text-[#111814]'
+                    : isV2
+                    ? 'bg-[#83273B] hover:bg-[#650F26] text-white'
+                    : 'bg-[#065C2B] hover:bg-[#043D1D] text-white font-bold shadow-sm'
+                }`}
+              >
+                <span>Selanjutnya</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
             </div>
-            <div>
-              <label className="block text-xs font-semibold text-[#18221D] mb-1.5">WhatsApp</label>
-              <input
-                type="tel"
-                placeholder="0812xxxx"
-                value={formData.whatsapp}
-                onChange={(e) => setFormData({ ...formData, whatsapp: e.target.value })}
-                className="w-full h-10 px-3.5 rounded-xl border border-stone-200 bg-white text-xs text-[#18221D] focus:outline-none focus:border-[#165239]"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-[#18221D] mb-1.5">Email</label>
-              <input
-                type="email"
-                placeholder="nama@ptsai.co.id"
-                value={formData.email}
-                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                className="w-full h-10 px-3.5 rounded-xl border border-stone-200 bg-white text-xs text-[#18221D] focus:outline-none focus:border-[#165239]"
-              />
-            </div>
-          </div>
+          </form>
+        ) : (
+          <form onSubmit={handleSubmitFinal} className="space-y-4">
+            <RegisterStep2Payment
+              hasSignature={Boolean(signatureDataUrl)}
+              onSignatureChange={setSignatureDataUrl}
+              paymentProofName={paymentProofName}
+              fileError={fileError}
+              onPaymentFileChange={handlePaymentFileChange}
+            />
 
-          <RegisterKtpAndTerms
-            ktpFileName={ktpFileName}
-            fileError={fileError}
-            agreed={formData.agreed}
-            onFileChange={handleFileChange}
-            onAgreedChange={(agreed) => setFormData({ ...formData, agreed })}
-          />
-
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-            <button
-              type="button"
-              onClick={() => navigate('/login')}
-              className={`text-xs font-semibold hover:underline cursor-pointer text-left ${
-                isV3 ? 'text-[#111814]' : isV2 ? 'text-[#83273B]' : 'text-[#BD3A53]'
-              }`}
-            >
-              Sudah punya akun? Login SSO
-            </button>
-            <button
-              type="submit"
-              className={`h-10 px-5 rounded-xl font-semibold text-xs flex items-center justify-center gap-2 cursor-pointer transition-colors ${
-                isV3
-                  ? 'bg-[#F5C02E] hover:bg-[#E5AE19] text-[#111814]'
-                  : isV2
-                  ? 'bg-[#83273B] hover:bg-[#650F26] text-white'
-                  : 'bg-[#065C2B] hover:bg-[#043D1D] text-white font-bold shadow-sm'
-              }`}
-            >
-              <UserPlus className="w-4 h-4" />
-              <span>Kirim Berkas Pendaftaran</span>
-            </button>
-          </div>
-        </form>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+              <button
+                type="button"
+                onClick={() => setStep(1)}
+                className="h-10 px-4 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-xs font-semibold text-[#526058] inline-flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>Kembali ke Biodata</span>
+              </button>
+              <button
+                type="submit"
+                className={`h-10 px-5 rounded-xl font-semibold text-xs flex items-center justify-center gap-2 cursor-pointer transition-colors ${
+                  isV3
+                    ? 'bg-[#F5C02E] hover:bg-[#E5AE19] text-[#111814]'
+                    : isV2
+                    ? 'bg-[#83273B] hover:bg-[#650F26] text-white'
+                    : 'bg-[#065C2B] hover:bg-[#043D1D] text-white font-bold shadow-sm'
+                }`}
+              >
+                <UserPlus className="w-4 h-4" />
+                <span>Kirim Pendaftaran</span>
+              </button>
+            </div>
+          </form>
+        )}
       </GatewayAuthCard>
     </GatewayShell>
   );

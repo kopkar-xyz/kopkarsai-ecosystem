@@ -9,6 +9,7 @@ import {
   UserCheck,
   AlertOctagon,
   SlidersHorizontal,
+  Tag,
   Users,
   type LucideIcon,
 } from 'lucide-react';
@@ -37,10 +38,11 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { path: '/', label: 'Beranda Koperasi', icon: BarChart3 },
       { path: '/orders', label: 'Pesanan Masuk & PO', icon: ShoppingBag, badge: 2 },
-      { path: '/products', label: 'Manajemen Katalog & Mitra', icon: Package },
+      { path: '/products', label: 'Manajemen Toko & Catering', icon: Package },
+      { path: '/promos', label: 'Pusat Promosi', icon: Tag },
       { path: '/sto', label: 'Stok & STO', icon: ClipboardList },
       { path: '/financial', label: 'Layanan SinJam', icon: Wallet },
-      { path: '/settings', label: 'Pengaturan Toko', icon: SlidersHorizontal },
+      { path: '/settings', label: 'Pengaturan Toko & Banner', icon: SlidersHorizontal },
     ],
   },
   {
@@ -69,9 +71,11 @@ export function getKopkarPageMeta(path: string): PageHeaderMeta {
     case '/sto':
       return { title: 'Stok Fisik (Etalase), Stok Online & STO', kanji: '棚卸管理' };
     case '/settings':
-      return { title: 'Pengaturan Toko', kanji: '店舗設定' };
+      return { title: 'Pengaturan Toko & Banner', kanji: '店舗・バナー設定' };
     case '/products':
-      return { title: 'Manajemen Katalog & Mitra', kanji: '商品・提携管理' };
+      return { title: 'Manajemen Toko & Catering', kanji: '店舗・ケータリング' };
+    case '/promos':
+      return { title: 'Pusat Promosi', kanji: '割引・特売管理' };
     case '/products/new':
       return { title: 'Ajukan Produk Baru', kanji: '新規商品申請' };
     case '/products/detail':

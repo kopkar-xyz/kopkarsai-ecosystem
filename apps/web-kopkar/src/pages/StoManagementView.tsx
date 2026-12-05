@@ -25,6 +25,7 @@ import {
 import type { CatalogProductStatus } from '../components/ui/ProductCard';
 import { StoStockEntryModal } from '../features/sto/components/StoStockEntryModal';
 import { ModalPortal } from '../components/ui/ModalPortal';
+import { TablePagination } from '../components/ui/TablePagination';
 import { formatCurrencyIDR } from '../lib/utils';
 import { exportToExcel } from '../lib/exportExcel';
 import { logAdminChange } from '../features/audit/data/adminChangeLog';
@@ -55,8 +56,6 @@ import {
 } from '../features/sto/data/stoDailyData';
 import { exportStoWorkbookExcel } from '../features/sto/utils/stoExcelExport';
 
-type StoTab = 'MUTASI' | 'ALLOCATION' | 'OPNAME' | 'HISTORY';
-
 /**
  * StoManagementView — Alur 1.4 & Alur 2.3:
  * Pembagian stok Etalase Toko vs ichibasai.com, Input Produk Toko, Import Kasir Offline, & STO Sore.
@@ -84,7 +83,11 @@ export const StoManagementView: React.FC = () => {
     navigate('/products/detail');
   };
 
-  const [tab, setTab] = useState<StoTab>('ALLOCATION');
+  const [tab, setTab] = useState<'ALLOCATION' | 'OPNAME'>('ALLOCATION');
+  const [reportTab, setReportTab] = useState<'MUTASI' | 'HISTORY'>('MUTASI');
+  const [stoPage, setStoPage] = useState(1);
+  const [historyPage, setHistoryPage] = useState(1);
+  const STO_PAGE_SIZE = 8;
   const [items, setItems] = useState<StoStockItem[]>(loadStoItems);
   const [history, setHistory] = useState<StoHistoryRecord[]>(loadStoHistory);
   const [activeDay, setActiveDay] = useState<number>(() => new Date().getDate());
@@ -96,6 +99,8 @@ export const StoManagementView: React.FC = () => {
   const [unitFilter, setUnitFilter] = useState<'ALL' | 'SAI-B' | 'SAI-T'>('ALL');
   const [sourceFilter, setSourceFilter] = useState<'ALL' | 'TOKO_FISIK' | 'SUPPLIER'>('ALL');
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'AKTIF' | 'NONAKTIF'>('ALL');
+  const [dateFilter, setDateFilter] = useState<string>('');
+  const [exportMonth, setExportMonth] = useState<string>(() => new Date().toISOString().slice(0, 7));
   const [searchQuery, setSearchQuery] = useState('');
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [isImportKasirOpen, setIsImportKasirOpen] = useState(false);
@@ -149,24 +154,47 @@ export const StoManagementView: React.FC = () => {
     if (sourceFilter === 'SUPPLIER' && it.sourceType === 'TOKO_FISIK') return false;
     if (statusFilter !== 'ALL' && getItemActiveStatus(it) !== statusFilter) return false;
     if (normalizedQuery) {
-      const hay = `${it.productName} ${it.kanjiName ?? ''} ${it.sku} ${it.supplierName} ${it.unit}`.toLowerCase();
+      const hay = `${it.productName} ${it.sku} ${it.supplierName} ${it.unit}`.toLowerCase();
       if (!hay.includes(normalizedQuery)) return false;
     }
     return true;
   });
 
   const visibleHistory = history.filter((h) => {
+    if (dateFilter) {
+      const [y, m, d] = dateFilter.split('-');
+      const dayNum = String(Number(d));
+      const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      const mLabel = monthNames[Math.max(0, Number(m) - 1)] ?? '';
+      const target1 = `${dayNum} ${mLabel} ${y}`;
+      const target2 = `${d} ${mLabel} ${y}`;
+      if (!h.date.includes(target1) && !h.date.includes(target2) && !h.date.includes(dateFilter)) {
+        return false;
+      }
+    }
     if (!normalizedQuery) return true;
     return `${h.productName} ${h.date} ${h.recordedAt} ${h.id}`.toLowerCase().includes(normalizedQuery);
   });
 
-  const updateAllocation = (productId: string, stockEtalase: number, stockIchibasai: number) => {
+  const updateAllocation = (
+    productId: string,
+    stockGudang: number,
+    stockEtalase: number,
+    stockIchibasai: number
+  ) => {
+    const gudang = Math.max(0, stockGudang);
     const etalase = Math.max(0, stockEtalase);
     const ichibasai = Math.max(0, stockIchibasai);
     const targetItem = items.find((i) => i.productId === productId);
     const next = items.map((it) =>
       it.productId === productId
-        ? { ...it, stockEtalase: etalase, stockIchibasai: ichibasai, qtyIncoming: etalase + ichibasai }
+        ? {
+            ...it,
+            stockGudang: gudang,
+            stockEtalase: etalase,
+            stockIchibasai: ichibasai,
+            qtyIncoming: gudang + etalase + ichibasai,
+          }
         : it
     );
     setItems(next);
@@ -178,7 +206,7 @@ export const StoManagementView: React.FC = () => {
         actorRole: currentUser.roleLabel,
         action: 'Ubah Alokasi Stok',
         target: `${targetItem.productName} (${targetItem.sku})`,
-        detail: `Stok Fisik (Etalase): ${etalase} · Stok Online: ${ichibasai} (Total ${etalase + ichibasai} pcs)`,
+        detail: `Gudang: ${gudang} · Fisik (Etalase): ${etalase} · Online: ${ichibasai} (Total ${gudang + etalase + ichibasai} pcs)`,
       });
     }
   };
@@ -309,9 +337,9 @@ export const StoManagementView: React.FC = () => {
   };
 
   const handleExportStoExcel = () => {
-    if (tab === 'HISTORY') {
+    if (reportTab === 'HISTORY') {
       exportToExcel(
-        'riwayat_sto_kopkar',
+        `riwayat_sto_${exportMonth}`,
         'Riwayat STO',
         [
           { header: 'Tanggal & Waktu', value: (h) => `${h.date} ${h.recordedAt}` },
@@ -326,14 +354,29 @@ export const StoManagementView: React.FC = () => {
       return;
     }
     exportStoWorkbookExcel(visibleItems, dailySheets, collectedCash, stoTotals.penjualan);
-    notify('Workbook Excel (Laporan + Sheet Harian Shift A & B) berhasil diekspor.');
+    notify(`Laporan bulanan STO (${exportMonth}) berhasil diekspor.`);
   };
 
+  const runningPeriodLabel = (() => {
+    const [y, m] = exportMonth.split('-').map(Number);
+    const monthLong = [
+      'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+      'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
+    ];
+    const mName = monthLong[(m || 12) - 1] ?? 'Desember';
+    const now = new Date();
+    const isCurrentMonth = now.getFullYear() === y && now.getMonth() + 1 === m;
+    const endDay = isCurrentMonth ? now.getDate() : new Date(y || 2026, m || 12, 0).getDate();
+    return `1 ${mName} ${y} s/d ${endDay} ${mName} ${y}`;
+  })();
+
+  const totalGudang = visibleItems.reduce((s, i) => s + (i.stockGudang ?? 0), 0);
   const totalEtalase = visibleItems.reduce((s, i) => s + i.stockEtalase, 0);
   const totalIchibasai = visibleItems.reduce((s, i) => s + i.stockIchibasai, 0);
-  const totalAllocated = totalEtalase + totalIchibasai;
+  const totalAllocated = totalGudang + totalEtalase + totalIchibasai;
+  const pctGudang = totalAllocated > 0 ? Math.round((totalGudang / totalAllocated) * 100) : 0;
   const pctFisik = totalAllocated > 0 ? Math.round((totalEtalase / totalAllocated) * 100) : 0;
-  const pctOnline = totalAllocated > 0 ? 100 - pctFisik : 0;
+  const pctOnline = totalAllocated > 0 ? Math.max(0, 100 - pctGudang - pctFisik) : 0;
 
   const stoTotals = visibleItems.reduce(
     (acc, it) => {
@@ -369,7 +412,7 @@ export const StoManagementView: React.FC = () => {
               Alokasi Stok Etalase &amp; PO Suplai
             </h2>
             <p className="text-[12px] font-normal text-[#7A867E] mt-0.5">
-              <span className="tabular-nums">{totalAllocated} unit teralokasi</span> ({pctFisik}% fisik, {pctOnline}% online)
+              <span className="tabular-nums">{totalAllocated} unit tercatat</span> ({pctGudang}% gudang, {pctFisik}% fisik, {pctOnline}% online)
             </p>
           </div>
 
@@ -395,14 +438,23 @@ export const StoManagementView: React.FC = () => {
               </>
             )}
 
-            <button
-              type="button"
-              onClick={handleExportStoExcel}
-              className="h-9 px-4 rounded-xl bg-white hover:bg-[#FAF7EE] border border-[#EAE4D3] text-[#18221D] text-[12px] font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors"
-            >
-              <Download className="w-3.5 h-3.5 text-[#165239]" />
-              <span>Export Excel</span>
-            </button>
+            <div className="flex items-center gap-1.5">
+              <input
+                type="month"
+                value={exportMonth}
+                onChange={(e) => setExportMonth(e.target.value)}
+                aria-label="Pilih bulan export laporan STO"
+                className="h-9 px-2.5 rounded-xl bg-[#FAF8F2] border border-[#EAE4D3] text-[12px] text-[#18221D]"
+              />
+              <button
+                type="button"
+                onClick={handleExportStoExcel}
+                className="h-9 px-4 rounded-xl bg-white hover:bg-[#FAF7EE] border border-[#EAE4D3] text-[#18221D] text-[12px] font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+              >
+                <Download className="w-3.5 h-3.5 text-[#165239]" />
+                <span>Export Bulanan</span>
+              </button>
+            </div>
           </div>
         </div>
 
@@ -430,7 +482,32 @@ export const StoManagementView: React.FC = () => {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {tab !== 'HISTORY' && (
+            <div className="inline-flex items-center gap-1">
+              <input
+                type="date"
+                value={dateFilter}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setDateFilter(val);
+                  if (val) {
+                    const dayNum = Number(val.slice(8, 10));
+                    if (dayNum >= 1 && dayNum <= 31) setActiveDay(dayNum);
+                  }
+                }}
+                aria-label="Filter tanggal STO"
+                className="h-8 px-2.5 rounded-xl border border-[#EAE4D3] bg-[#FAF7EE] text-[11.5px] font-medium text-[#526058]"
+              />
+              {dateFilter && (
+                <button
+                  type="button"
+                  onClick={() => setDateFilter('')}
+                  className="text-[11px] text-[#B91C1C] hover:underline px-1 cursor-pointer"
+                >
+                  Reset
+                </button>
+              )}
+            </div>
+            {reportTab !== 'HISTORY' && (
               <>
                 <select
                   value={statusFilter}
@@ -561,10 +638,8 @@ export const StoManagementView: React.FC = () => {
         <div className="px-4 py-3 sm:px-5 flex flex-wrap items-center justify-between gap-3 border-b border-[#F0EBDC]">
           <div className="inline-flex flex-wrap gap-1 bg-[#FAF7EE] p-1 rounded-xl border border-[#EAE4D3]">
             {[
-              { id: 'ALLOCATION' as const, label: 'Alokasi Fisik vs Online' },
-              { id: 'OPNAME' as const, label: 'STO Sore (16:00)' },
-              { id: 'MUTASI' as const, label: 'Laporan & Mutasi STO' },
-              { id: 'HISTORY' as const, label: `Riwayat STO (${visibleHistory.length})` },
+              { id: 'ALLOCATION' as const, label: 'Alokasi Gudang, Fisik & Online' },
+              { id: 'OPNAME' as const, label: 'STO' },
             ].map((t) => (
               <button
                 key={t.id}
@@ -580,20 +655,9 @@ export const StoManagementView: React.FC = () => {
           </div>
 
           <span className="text-[12px] font-normal text-[#7A867E] tabular-nums">
-            {tab === 'HISTORY' ? `${visibleHistory.length} riwayat` : `${visibleItems.length} SKU ditampilkan`}
+            {visibleItems.length} SKU ditampilkan
           </span>
         </div>
-
-        {tab === 'MUTASI' && (
-          <StoLaporanMutasiTable
-            items={visibleItems}
-            isAdmin={isAdmin}
-            getItemStatus={getItemActiveStatus}
-            onToggleStatus={handleToggleItemStatus}
-            onOpenProductDetail={handleOpenProductDetail}
-            onTriggerSto={(it) => setPendingStoItem(it)}
-          />
-        )}
 
         {tab === 'ALLOCATION' && (
           <div className="overflow-x-auto">
@@ -602,6 +666,7 @@ export const StoManagementView: React.FC = () => {
                 <tr>
                   <th className="py-3 px-4 font-medium">SKU &amp; Produk</th>
                   <th className="py-3 px-4 font-medium">Harga &amp; Sumber</th>
+                  <th className="py-3 px-4 font-medium">Stok Gudang</th>
                   <th className="py-3 px-4 font-medium">Fisik (Etalase)</th>
                   <th className="py-3 px-4 font-medium">Online (Katalog)</th>
                   <th className="py-3 px-4 font-medium">Total</th>
@@ -611,12 +676,14 @@ export const StoManagementView: React.FC = () => {
               <tbody className="divide-y divide-[#F0EBDC]">
                 {visibleItems.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="py-8 px-4 text-center text-[12.5px] text-[#7A867E]">
+                    <td colSpan={7} className="py-8 px-4 text-center text-[12.5px] text-[#7A867E]">
                       Tidak ada produk stok yang cocok dengan filter atau pencarian.
                     </td>
                   </tr>
                 ) : (
-                  visibleItems.map((it) => (
+                  visibleItems
+                    .slice((stoPage - 1) * STO_PAGE_SIZE, stoPage * STO_PAGE_SIZE)
+                    .map((it) => (
                     <tr key={it.productId} className="hover:bg-[#FAF8F2]/60 transition-colors">
                       <td className="py-3.5 px-4">
                         <div className="flex flex-wrap items-center gap-1.5">
@@ -626,7 +693,6 @@ export const StoManagementView: React.FC = () => {
                             className="text-left text-[12.5px] font-medium text-[#18221D] hover:text-[#165239] hover:underline cursor-pointer"
                           >
                             {it.productName}
-                            {it.kanjiName && <span className="text-[11px] font-normal text-[#7A867E] ml-1">· {it.kanjiName}</span>}
                           </button>
                           {(() => {
                             const activeStatus = getItemActiveStatus(it);
@@ -668,10 +734,41 @@ export const StoManagementView: React.FC = () => {
                       </td>
                       <td className="py-3.5 px-4">
                         {isAdmin ? (
+                          <div className="inline-flex items-center gap-1 rounded-xl border border-[#BFDBFE] bg-[#EFF6FF] p-0.5">
+                            <button
+                              type="button"
+                              onClick={() => updateAllocation(it.productId, (it.stockGudang ?? 0) - 1, it.stockEtalase, it.stockIchibasai)}
+                              aria-label={`Kurangi stok gudang ${it.productName}`}
+                              className="w-7 h-7 rounded-lg bg-white hover:bg-[#DBEAFE] border border-[#BFDBFE] flex items-center justify-center text-[#1D4ED8] cursor-pointer"
+                            >
+                              <Minus className="w-3 h-3" />
+                            </button>
+                            <input
+                              type="number"
+                              min={0}
+                              value={it.stockGudang ?? 0}
+                              onChange={(e) => updateAllocation(it.productId, Number(e.target.value) || 0, it.stockEtalase, it.stockIchibasai)}
+                              className="w-12 h-7 text-center bg-transparent text-[12.5px] font-medium text-[#1D4ED8] tabular-nums focus:outline-none"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => updateAllocation(it.productId, (it.stockGudang ?? 0) + 1, it.stockEtalase, it.stockIchibasai)}
+                              aria-label={`Tambah stok gudang ${it.productName}`}
+                              className="w-7 h-7 rounded-lg bg-white hover:bg-[#DBEAFE] border border-[#BFDBFE] flex items-center justify-center text-[#1D4ED8] cursor-pointer"
+                            >
+                              <Plus className="w-3 h-3" />
+                            </button>
+                          </div>
+                        ) : (
+                          <span className="text-[12.5px] font-medium text-[#1D4ED8] tabular-nums">{it.stockGudang ?? 0}</span>
+                        )}
+                      </td>
+                      <td className="py-3.5 px-4">
+                        {isAdmin ? (
                           <div className="inline-flex items-center gap-1 rounded-xl border border-[#EAE4D3] bg-[#FAF8F2] p-0.5">
                             <button
                               type="button"
-                              onClick={() => updateAllocation(it.productId, it.stockEtalase - 1, it.stockIchibasai)}
+                              onClick={() => updateAllocation(it.productId, it.stockGudang ?? 0, it.stockEtalase - 1, it.stockIchibasai)}
                               aria-label={`Kurangi stok fisik ${it.productName}`}
                               className="w-7 h-7 rounded-lg bg-white hover:bg-[#F3EDE0] border border-[#EAE4D3] flex items-center justify-center text-[#526058] cursor-pointer"
                             >
@@ -681,12 +778,12 @@ export const StoManagementView: React.FC = () => {
                               type="number"
                               min={0}
                               value={it.stockEtalase}
-                              onChange={(e) => updateAllocation(it.productId, Number(e.target.value) || 0, it.stockIchibasai)}
+                              onChange={(e) => updateAllocation(it.productId, it.stockGudang ?? 0, Number(e.target.value) || 0, it.stockIchibasai)}
                               className="w-12 h-7 text-center bg-transparent text-[12.5px] font-medium text-[#18221D] tabular-nums focus:outline-none"
                             />
                             <button
                               type="button"
-                              onClick={() => updateAllocation(it.productId, it.stockEtalase + 1, it.stockIchibasai)}
+                              onClick={() => updateAllocation(it.productId, it.stockGudang ?? 0, it.stockEtalase + 1, it.stockIchibasai)}
                               aria-label={`Tambah stok fisik ${it.productName}`}
                               className="w-7 h-7 rounded-lg bg-white hover:bg-[#F3EDE0] border border-[#EAE4D3] flex items-center justify-center text-[#526058] cursor-pointer"
                             >
@@ -702,7 +799,7 @@ export const StoManagementView: React.FC = () => {
                           <div className="inline-flex items-center gap-1 rounded-xl border border-[#FDE68A] bg-[#FFFBEB] p-0.5">
                             <button
                               type="button"
-                              onClick={() => updateAllocation(it.productId, it.stockEtalase, it.stockIchibasai - 1)}
+                              onClick={() => updateAllocation(it.productId, it.stockGudang ?? 0, it.stockEtalase, it.stockIchibasai - 1)}
                               aria-label={`Kurangi stok online ${it.productName}`}
                               className="w-7 h-7 rounded-lg bg-white hover:bg-[#FEF3C7] border border-[#FDE68A] flex items-center justify-center text-[#B45309] cursor-pointer"
                             >
@@ -712,12 +809,12 @@ export const StoManagementView: React.FC = () => {
                               type="number"
                               min={0}
                               value={it.stockIchibasai}
-                              onChange={(e) => updateAllocation(it.productId, it.stockEtalase, Number(e.target.value) || 0)}
+                              onChange={(e) => updateAllocation(it.productId, it.stockGudang ?? 0, it.stockEtalase, Number(e.target.value) || 0)}
                               className="w-12 h-7 text-center bg-transparent text-[12.5px] font-medium text-[#B45309] tabular-nums focus:outline-none"
                             />
                             <button
                               type="button"
-                              onClick={() => updateAllocation(it.productId, it.stockEtalase, it.stockIchibasai + 1)}
+                              onClick={() => updateAllocation(it.productId, it.stockGudang ?? 0, it.stockEtalase, it.stockIchibasai + 1)}
                               aria-label={`Tambah stok online ${it.productName}`}
                               className="w-7 h-7 rounded-lg bg-white hover:bg-[#FEF3C7] border border-[#FDE68A] flex items-center justify-center text-[#B45309] cursor-pointer"
                             >
@@ -730,7 +827,7 @@ export const StoManagementView: React.FC = () => {
                       </td>
                       <td className="py-3.5 px-4">
                         <span className="inline-flex items-center px-2.5 py-1 rounded-lg bg-[#EAF4EE] text-[#165239] text-[11.5px] font-medium tabular-nums">
-                          {it.qtyIncoming} pcs
+                          {(it.stockGudang ?? 0) + it.stockEtalase + it.stockIchibasai} {it.satuan || 'pcs'}
                         </span>
                       </td>
                       <td className="py-3.5 px-4 text-right">
@@ -744,7 +841,7 @@ export const StoManagementView: React.FC = () => {
                               <button
                                 type="button"
                                 onClick={() => setPendingStoItem(it)}
-                                title="Catat STO Sore untuk SKU ini"
+                                title="Catat STO untuk SKU ini"
                                 className="px-2.5 py-1.5 rounded-lg bg-[#FAF8F2] hover:bg-[#EAF4EE] border border-[#EAE4D3] text-[#165239] text-[11px] font-medium inline-flex items-center gap-1 cursor-pointer transition-colors"
                               >
                                 <RotateCcw className="w-3 h-3" />
@@ -767,6 +864,13 @@ export const StoManagementView: React.FC = () => {
                 )}
               </tbody>
             </table>
+            <TablePagination
+              totalItems={visibleItems.length}
+              page={stoPage}
+              pageSize={STO_PAGE_SIZE}
+              onPageChange={setStoPage}
+              itemLabel="SKU stok"
+            />
           </div>
         )}
 
@@ -791,7 +895,9 @@ export const StoManagementView: React.FC = () => {
                     </td>
                   </tr>
                 ) : (
-                  visibleItems.map((it) => {
+                  visibleItems
+                    .slice((stoPage - 1) * STO_PAGE_SIZE, stoPage * STO_PAGE_SIZE)
+                    .map((it) => {
                     const m = computeStoRowMetrics(it);
                     return (
                       <tr key={it.productId} className="hover:bg-[#FAF8F2]/60 transition-colors">
@@ -835,10 +941,56 @@ export const StoManagementView: React.FC = () => {
                 )}
               </tbody>
             </table>
+            <TablePagination
+              totalItems={visibleItems.length}
+              page={stoPage}
+              pageSize={STO_PAGE_SIZE}
+              onPageChange={setStoPage}
+              itemLabel="SKU STO"
+            />
           </div>
         )}
 
-        {tab === 'HISTORY' && (
+      </div>
+
+      {/* Section Terpisah: Laporan & Mutasi STO + Riwayat STO (Untuk Cek & Manajemen) */}
+      <div className="bg-white rounded-2xl border border-[#EAE4D3] shadow-2xs overflow-hidden">
+        <div className="px-4 py-3 sm:px-5 flex flex-wrap items-center justify-between gap-3 border-b border-[#F0EBDC]">
+          <div className="inline-flex flex-wrap gap-1 bg-[#FAF7EE] p-1 rounded-xl border border-[#EAE4D3]">
+            {[
+              { id: 'MUTASI' as const, label: 'Laporan & Mutasi STO' },
+              { id: 'HISTORY' as const, label: `Riwayat STO (${visibleHistory.length})` },
+            ].map((rt) => (
+              <button
+                key={rt.id}
+                type="button"
+                onClick={() => setReportTab(rt.id)}
+                className={`px-3.5 py-1.5 rounded-lg text-[11.5px] font-medium cursor-pointer transition-colors ${
+                  reportTab === rt.id ? 'bg-[#165239] text-white shadow-2xs' : 'text-[#526058] hover:text-[#18221D]'
+                }`}
+              >
+                {rt.label}
+              </button>
+            ))}
+          </div>
+
+          <span className="text-[12px] font-normal text-[#7A867E] tabular-nums">
+            {reportTab === 'HISTORY' ? `${visibleHistory.length} riwayat` : `${visibleItems.length} SKU laporan`}
+          </span>
+        </div>
+
+        {reportTab === 'MUTASI' && (
+          <StoLaporanMutasiTable
+            items={visibleItems}
+            isAdmin={isAdmin}
+            getItemStatus={getItemActiveStatus}
+            onToggleStatus={handleToggleItemStatus}
+            onOpenProductDetail={handleOpenProductDetail}
+            onTriggerSto={(it) => setPendingStoItem(it)}
+          />
+        )}
+
+        {reportTab === 'HISTORY' && (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-[12.5px]">
               <thead className="bg-[#FAF8F2] border-b border-[#EAE4D3] text-[11.5px] text-[#526058]">
@@ -860,7 +1012,9 @@ export const StoManagementView: React.FC = () => {
                     </td>
                   </tr>
                 ) : (
-                  visibleHistory.map((h) => {
+                  visibleHistory
+                    .slice((historyPage - 1) * STO_PAGE_SIZE, historyPage * STO_PAGE_SIZE)
+                    .map((h) => {
                     const isPickedUp = h.handoverStatus === 'SUDAH_DIAMBIL' || h.physicalRemaining === 0;
                     return (
                       <tr key={h.id} className="hover:bg-[#FAF8F2]/60 transition-colors">
@@ -895,8 +1049,22 @@ export const StoManagementView: React.FC = () => {
                 )}
               </tbody>
             </table>
+            <TablePagination
+              totalItems={visibleHistory.length}
+              page={historyPage}
+              pageSize={STO_PAGE_SIZE}
+              onPageChange={setHistoryPage}
+              itemLabel="riwayat STO"
+            />
           </div>
         )}
+
+        <div className="px-4 py-2.5 sm:px-5 border-t border-[#F0EBDC] bg-[#F7FBF8] text-[11.5px] text-[#165239] flex flex-wrap items-center justify-between gap-2">
+          <span>
+            Laporan berjalan periode: <strong className="font-semibold">{runningPeriodLabel}</strong> (terakumulasi otomatis setiap pencatatan STO)
+          </span>
+          <span className="text-[#7A867E]">Export Excel mengikuti bulan terpilih ({exportMonth})</span>
+        </div>
       </div>
 
       <StoProcessModal
@@ -964,7 +1132,7 @@ export const StoManagementView: React.FC = () => {
         onClose={() => setIsAddStockOpen(false)}
         catalogProducts={[...loadCustomCatalogProducts(), ...CATALOG_PRODUCTS]}
         existingStoItems={items}
-        onSaveStockEntry={({ product, stockEtalase, stockOnline, mode }) => {
+        onSaveStockEntry={({ product, stockGudang, stockEtalase, stockOnline, satuan, mode }) => {
           const existingIdx = items.findIndex(
             (s) =>
               s.productId === product.id ||
@@ -975,20 +1143,26 @@ export const StoManagementView: React.FC = () => {
           if (existingIdx >= 0) {
             nextItems = items.map((s, idx) => {
               if (idx !== existingIdx) return s;
+              const nextGudang = mode === 'ADD' ? (s.stockGudang ?? 0) + stockGudang : stockGudang;
               const nextEtalase = mode === 'ADD' ? s.stockEtalase + stockEtalase : stockEtalase;
               const nextOnline = mode === 'ADD' ? s.stockIchibasai + stockOnline : stockOnline;
-              const nextTotal = nextEtalase + nextOnline;
+              const nextTotal = nextGudang + nextEtalase + nextOnline;
               return {
                 ...s,
+                stockGudang: nextGudang,
                 stockEtalase: nextEtalase,
                 stockIchibasai: nextOnline,
+                satuan,
                 qtyIncoming: nextTotal,
-                physicalRemaining: mode === 'ADD' ? s.physicalRemaining + stockEtalase + stockOnline : nextTotal,
+                physicalRemaining:
+                  mode === 'ADD'
+                    ? s.physicalRemaining + stockGudang + stockEtalase + stockOnline
+                    : nextTotal,
                 isStoRecorded: false,
               };
             });
           } else {
-            const total = stockEtalase + stockOnline;
+            const total = stockGudang + stockEtalase + stockOnline;
             const prodType = (product.productType as StoStockItem['productType']) || 'Makanan Basah';
             const newSto: StoStockItem = {
               productId: product.id,
@@ -1004,6 +1178,8 @@ export const StoManagementView: React.FC = () => {
               originalPrice: product.originalPrice,
               sellingPrice: product.price,
               qtyIncoming: total,
+              satuan,
+              stockGudang,
               stockEtalase,
               stockIchibasai: stockOnline,
               soldKasirOffline: 0,
@@ -1023,10 +1199,10 @@ export const StoManagementView: React.FC = () => {
             actorRole: currentUser.roleLabel,
             action: mode === 'ADD' ? 'Tambah Stok Masuk' : 'Set Ulang Alokasi Stok',
             target: product.name,
-            detail: `Fisik: ${stockEtalase} · Online: ${stockOnline} (Mode: ${mode === 'ADD' ? 'Tambah' : 'Ganti'})`,
+            detail: `Gudang: ${stockGudang} · Fisik: ${stockEtalase} · Online: ${stockOnline} ${satuan} (Mode: ${mode === 'ADD' ? 'Tambah' : 'Ganti'})`,
           });
           notify(
-            `Stok ${product.name} (${mode === 'ADD' ? '+' : '='}${stockEtalase + stockOnline} pcs) berhasil disimpan ke STO.`
+            `Stok ${product.name} (${mode === 'ADD' ? '+' : '='}${stockGudang + stockEtalase + stockOnline} ${satuan}) berhasil disimpan ke STO.`
           );
         }}
       />

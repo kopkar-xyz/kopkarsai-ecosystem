@@ -18,6 +18,7 @@ export interface StoStockItem {
   qtyIncoming: number;
   openingStock?: number;
   satuan?: string;
+  stockGudang?: number;
   stockEtalase: number;
   stockIchibasai: number;
   soldKasirOffline?: number;
@@ -48,7 +49,6 @@ export const INITIAL_STO_ITEMS: StoStockItem[] = [
     productId: 'nagasari',
     sku: 'KOP-JJS-001',
     productName: 'Nagasari',
-    kanjiName: 'バナナ蒸し餅・ナガサリ',
     supplierName: 'Toko Fisik KOPKARSAI',
     sourceType: 'TOKO_FISIK',
     unit: 'SAI-B',
@@ -62,6 +62,7 @@ export const INITIAL_STO_ITEMS: StoStockItem[] = [
     sellingPrice: 2000,
     discountPct: 20,
     qtyIncoming: 34,
+    stockGudang: 0,
     stockEtalase: 20,
     stockIchibasai: 14,
     soldKasirOffline: 6,
@@ -74,7 +75,6 @@ export const INITIAL_STO_ITEMS: StoStockItem[] = [
     productId: 'prod-01',
     sku: 'SUP-MKB-001',
     productName: 'Nasi Kotak Ayam Bakar Madu',
-    kanjiName: '特製照り焼きチキン弁当',
     supplierName: 'Dapur Oishi Mitra',
     sourceType: 'SUPPLIER_ACC',
     unit: 'SAI-B',
@@ -86,6 +86,7 @@ export const INITIAL_STO_ITEMS: StoStockItem[] = [
     hpp: 20000,
     sellingPrice: 25000,
     qtyIncoming: 42,
+    stockGudang: 0,
     stockEtalase: 24,
     stockIchibasai: 18,
     soldKasirOffline: 12,
@@ -98,7 +99,6 @@ export const INITIAL_STO_ITEMS: StoStockItem[] = [
     productId: 'prod-02',
     sku: 'SUP-MKR-002',
     productName: 'Snack Box Rapat Tradisional',
-    kanjiName: '和風会議スナックボックス',
     supplierName: 'Dapur Oishi Mitra',
     sourceType: 'SUPPLIER_ACC',
     unit: 'SAI-B',
@@ -110,6 +110,7 @@ export const INITIAL_STO_ITEMS: StoStockItem[] = [
     hpp: 12000,
     sellingPrice: 15000,
     qtyIncoming: 60,
+    stockGudang: 0,
     stockEtalase: 35,
     stockIchibasai: 25,
     soldKasirOffline: 18,
@@ -122,7 +123,6 @@ export const INITIAL_STO_ITEMS: StoStockItem[] = [
     productId: 'prod-04',
     sku: 'SUP-MNM-004',
     productName: 'Kopi Susu Gula Aren Botol 250ml',
-    kanjiName: '黒糖ラテ・アイスコーヒー',
     supplierName: 'Kedai Kopi Sahabat',
     sourceType: 'SUPPLIER_ACC',
     unit: 'SAI-T',
@@ -134,6 +134,7 @@ export const INITIAL_STO_ITEMS: StoStockItem[] = [
     hpp: 12000,
     sellingPrice: 15000,
     qtyIncoming: 54,
+    stockGudang: 0,
     stockEtalase: 30,
     stockIchibasai: 24,
     soldKasirOffline: 15,
@@ -146,7 +147,6 @@ export const INITIAL_STO_ITEMS: StoStockItem[] = [
     productId: 'prod-07',
     sku: 'KOP-SMB-007',
     productName: 'Beras Pandan Wangi Kemasan 5kg',
-    kanjiName: '厳選パンダン米 5kg',
     supplierName: 'Toko Fisik KOPKARSAI',
     sourceType: 'TOKO_FISIK',
     unit: 'SAI-B',
@@ -156,7 +156,8 @@ export const INITIAL_STO_ITEMS: StoStockItem[] = [
     isPerishable: false,
     hpp: 66000,
     sellingPrice: 74000,
-    qtyIncoming: 30,
+    qtyIncoming: 50,
+    stockGudang: 20,
     stockEtalase: 20,
     stockIchibasai: 10,
     soldKasirOffline: 8,

@@ -65,7 +65,7 @@ export const INITIAL_KOPKAR_ORDERS: KopkarOrder[] = [
     unit: 'SAI-B',
     deliveryMethod: 'MEJA_KERJA',
     deliveryLocationNote: 'Ruang Rapat Utama Lantai 2',
-    paymentMethod: 'TRANSFER_MANDIRI',
+    paymentMethod: 'QRIS_MANDIRI',
     createdAt: '26 Nov 2026, 08:15 WIB',
     totalAmount: 275000,
     items: [

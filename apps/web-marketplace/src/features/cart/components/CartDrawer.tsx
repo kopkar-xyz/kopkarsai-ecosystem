@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, Info, ShoppingBag } from 'lucide-react';
+import { X, Info, ShoppingCart } from 'lucide-react';
 import { FoodProduct } from '../../../types/food';
 import { CartItemRow } from './CartItemRow';
 
@@ -74,7 +74,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
           {cart.length === 0 ? (
             <div className="text-center py-24 text-[#665E60] space-y-3">
               <div className="w-14 h-14 mx-auto rounded-2xl bg-[#FAF6F0] border border-[#EAE3D5] flex items-center justify-center text-[#83273B]">
-                <ShoppingBag className="w-6 h-6" />
+                <ShoppingCart className="w-6 h-6" />
               </div>
               <p className="font-semibold text-sm text-[#1A1615]">Keranjang Belanja Kosong</p>
               <p className="text-xs max-w-xs mx-auto">Pilih menu lezat dari etalase untuk memesan.</p>
@@ -131,7 +131,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               <div className="pt-1 flex items-start gap-2 text-xs text-[#665E60]">
                 <Info className="w-4 h-4 text-[#8C827A] shrink-0 mt-0.5" />
                 <p className="text-[11px] leading-relaxed">
-                  Dibayar lewat <strong className="text-[#1A1615] font-semibold">QRIS</strong> saat checkout (tanpa potong gaji).
+                  Dibayar lewat <strong className="text-[#1A1615] font-semibold">QRIS</strong> saat checkout.
                 </p>
               </div>
             </div>

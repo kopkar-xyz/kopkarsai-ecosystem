@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CheckCircle2, Clock, CreditCard, HelpCircle, Phone, Store } from 'lucide-react';
+import { CheckCircle2, Clock, CreditCard, HelpCircle, Image as ImageIcon, Phone, Store } from 'lucide-react';
 import { useKopkarRole } from '../app/auth/RoleContext';
 import {
   loadStoreConfig,
@@ -7,13 +7,15 @@ import {
   type StoreOperationalConfig,
 } from '../features/settings/data/storeSettingsData';
 import { StoreFaqTab } from '../features/settings/components/StoreFaqTab';
+import { BannerManagerTab } from '../features/settings/components/BannerManagerTab';
 import { PageChangeLogCard } from '../features/audit/components/PageChangeLogCard';
 import { logAdminChange } from '../features/audit/data/adminChangeLog';
 
-type SettingsTab = 'OPERASIONAL' | 'REKENING' | 'KONTAK' | 'FAQ';
+type SettingsTab = 'OPERASIONAL' | 'BANNER' | 'REKENING' | 'KONTAK' | 'FAQ';
 
 const TABS: Array<{ id: SettingsTab; label: string; desc: string; icon: typeof Store }> = [
   { id: 'OPERASIONAL', label: 'Operasional & PO', desc: 'Jam kasir & batas PO', icon: Store },
+  { id: 'BANNER', label: 'Banner & Foto', desc: 'Foto Dashboard, Gateway & Bundling', icon: ImageIcon },
   { id: 'REKENING', label: 'Rekening Kasir', desc: 'Akun bank penampungan', icon: CreditCard },
   { id: 'KONTAK', label: 'Kontak & Counter', desc: 'WhatsApp & lokasi ambil', icon: Phone },
   { id: 'FAQ', label: 'Pengaturan FAQ', desc: 'Panduan tanya jawab', icon: HelpCircle },
@@ -51,7 +53,7 @@ export const StoreSettingsView: React.FC = () => {
         <aside className="lg:col-span-4 xl:col-span-3 space-y-4">
           <div className="bg-white border border-[#EAE4D3] rounded-2xl p-3.5 space-y-1 shadow-xs">
             <div className="px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#7A867E]">
-              Pengaturan Toko
+              Pengaturan Toko &amp; Banner
             </div>
             {TABS.map((t) => {
               const active = activeTab === t.id;
@@ -93,6 +95,8 @@ export const StoreSettingsView: React.FC = () => {
         <div className="lg:col-span-8 xl:col-span-9">
           {activeTab === 'FAQ' ? (
             <StoreFaqTab />
+          ) : activeTab === 'BANNER' ? (
+            <BannerManagerTab />
           ) : (
             <form onSubmit={handleSave} className="space-y-4">
               {activeTab === 'OPERASIONAL' && (

@@ -6,6 +6,7 @@ export type RoutePath =
   | '/settings'
   | '/sto'
   | '/products'
+  | '/promos'
   | '/products/new'
   | '/products/detail'
   | '/supplier/samples'
@@ -39,6 +40,7 @@ const VALID_PATHS: RoutePath[] = [
   '/settings',
   '/sto',
   '/products',
+  '/promos',
   '/products/new',
   '/products/detail',
   '/supplier/samples',

@@ -62,7 +62,7 @@ export const RegisterSuccessCard: React.FC<RegisterSuccessCardProps> = ({
             isV2 ? 'bg-[#83273B] hover:bg-[#650F26]' : 'bg-[#065C2B] hover:bg-[#043D1D]'
           }`}
         >
-          Menuju Login SSO
+          Menuju LOGIN
         </button>
       </div>
     </div>
