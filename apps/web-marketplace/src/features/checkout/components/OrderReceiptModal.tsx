@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import { Check, Copy, Download, Printer, X } from 'lucide-react';
 import { Order } from '../../../types/order';
 import { maskNik, openPrintableReceiptWindow } from '../../../lib/printReceipt';
@@ -73,7 +73,7 @@ export const OrderReceiptModal: React.FC<OrderReceiptModalProps> = ({ order, onC
             KOPERASI KARYAWAN PT SAI · COUNTER LT. 2
           </span>
           <h2 className="font-brush text-2xl sm:text-[26px] font-bold text-[#83273B] tracking-tight leading-tight mt-0.5">
-            E-Nota &amp; Tiket Ambil
+            Bukti Pesanan &amp; Struk
           </h2>
           <div className="mt-1 inline-flex items-center gap-1.5">
             <span className="font-mono text-xs text-[#665E60]">{order.invoiceNumber}</span>
@@ -88,45 +88,14 @@ export const OrderReceiptModal: React.FC<OrderReceiptModalProps> = ({ order, onC
           </div>
         </div>
 
-        {/* 2. QR Code Box */}
-        <div className="flex flex-col items-center my-1.5">
-          <div className="p-3 bg-white border border-[#EAE3D5] rounded-2xl shadow-2xs">
-            <svg className="w-36 h-36" viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <rect width="160" height="160" fill="white" />
-              <rect x="12" y="12" width="36" height="36" rx="4" stroke="#1A1615" strokeWidth="6" />
-              <rect x="22" y="22" width="16" height="16" rx="2" fill="#1A1615" />
-              <rect x="112" y="12" width="36" height="36" rx="4" stroke="#1A1615" strokeWidth="6" />
-              <rect x="122" y="22" width="16" height="16" rx="2" fill="#1A1615" />
-              <rect x="12" y="112" width="36" height="36" rx="4" stroke="#1A1615" strokeWidth="6" />
-              <rect x="22" y="122" width="16" height="16" rx="2" fill="#1A1615" />
-              <rect x="56" y="14" width="8" height="16" fill="#1A1615" />
-              <rect x="72" y="14" width="16" height="8" fill="#1A1615" />
-              <rect x="94" y="14" width="10" height="24" fill="#1A1615" />
-              <rect x="56" y="38" width="24" height="8" fill="#1A1615" />
-              <rect x="88" y="38" width="16" height="8" fill="#1A1615" />
-              <rect x="14" y="56" width="32" height="8" fill="#1A1615" />
-              <rect x="56" y="54" width="10" height="10" fill="#1A1615" />
-              <rect x="74" y="54" width="14" height="20" fill="#1A1615" />
-              <rect x="96" y="54" width="22" height="8" fill="#1A1615" />
-              <rect x="126" y="54" width="20" height="14" fill="#1A1615" />
-              <rect x="14" y="72" width="14" height="14" fill="#1A1615" />
-              <rect x="56" y="72" width="10" height="14" fill="#1A1615" />
-              <rect x="96" y="70" width="12" height="16" fill="#1A1615" />
-              <rect x="116" y="76" width="14" height="10" fill="#1A1615" />
-              <rect x="14" y="94" width="34" height="8" fill="#1A1615" />
-              <rect x="56" y="94" width="20" height="10" fill="#1A1615" />
-              <rect x="84" y="94" width="16" height="8" fill="#1A1615" />
-              <rect x="108" y="94" width="20" height="10" fill="#1A1615" />
-              <rect x="56" y="112" width="10" height="20" fill="#1A1615" />
-              <rect x="74" y="112" width="20" height="8" fill="#1A1615" />
-              <rect x="102" y="112" width="14" height="24" fill="#1A1615" />
-              <rect x="124" y="112" width="22" height="8" fill="#1A1615" />
-              <rect x="56" y="138" width="38" height="10" fill="#1A1615" />
-            </svg>
+        {/* 2. Ringkasan Bukti Pengambilan (Tanpa Scan QR) */}
+        <div className="my-2 rounded-xl border border-[#EAE3D5] bg-[#FAF6F0] px-3.5 py-2.5 text-center space-y-0.5">
+          <div className="text-[11px] font-semibold text-[#165239]">
+            Tunjukkan Bukti Pesanan / Struk Ini Saat Pengambilan
           </div>
-          <span className="font-mono text-[10.5px] font-semibold text-[#665E60] mt-1.5">
-            {order.qrCodeToken}
-          </span>
+          <div className="font-mono text-[10.5px] text-[#665E60]">
+            No. Referensi: {order.invoiceNumber}
+          </div>
         </div>
 
         <div className="border-b border-dashed border-[#DCD3C6] my-3" />

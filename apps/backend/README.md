@@ -1,5 +1,4 @@
 # KOPKARSAI — Backend Modular Service (`apps/backend`)
-
 Layanan API backend terpadu untuk ekosistem digital **Koperasi Karyawan PT SAI (KOPKARSAI)** yang melayani dua aplikasi frontend: **Web KOPKAR** dan **Web MARKETPLACE**.
 
 ---

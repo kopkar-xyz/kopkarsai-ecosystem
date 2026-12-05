@@ -1,6 +1,14 @@
-import React, { useState } from 'react';
-import { Check, Eye, Flame, MessageCircle } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Check, Clock, Eye, Flame, MessageCircle } from 'lucide-react';
 import type { KopkarOrder, KopkarOrderItem } from '../data/kopkarOrdersData';
+
+function formatCountdown(secondsLeft: number): string {
+  const s = Math.max(0, secondsLeft);
+  const hrs = Math.floor(s / 3600);
+  const mins = Math.floor((s % 3600) / 60);
+  const secs = s % 60;
+  return [hrs, mins, secs].map((n) => String(n).padStart(2, '0')).join(':');
+}
 
 interface KopkarOrderQueueCardProps {
   order: KopkarOrder;
@@ -17,7 +25,7 @@ interface KopkarOrderQueueCardProps {
 
 const PAYMENT_LABELS: Record<KopkarOrder['paymentMethod'], string> = {
   QRIS_MANDIRI: 'QRIS',
-  TRANSFER_MANDIRI: 'QRIS / Mandiri',
+  TRANSFER_MANDIRI: 'QRIS',
 };
 
 export const KopkarOrderQueueCard: React.FC<KopkarOrderQueueCardProps> = ({
@@ -28,12 +36,22 @@ export const KopkarOrderQueueCard: React.FC<KopkarOrderQueueCardProps> = ({
   onUpdateStatus,
   onOpenSubstitution,
   onSupplierConfirmPo,
-  onTogglePoSegregated,
   onDispatchWaPo,
   onViewDetail,
 }) => {
   const [rejecting, setRejecting] = useState(false);
   const [rejectReason, setRejectReason] = useState('');
+  const [secondsLeft, setSecondsLeft] = useState<number>(() =>
+    order.orderKind === 'PO' ? 24 * 3600 - 135 : 2 * 3600 - 245
+  );
+
+  useEffect(() => {
+    if (order.status === 'SELESAI') return;
+    const timer = window.setInterval(() => {
+      setSecondsLeft((prev) => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [order.status]);
 
   const checkedCount = order.items.filter((i) => i.isChecked).length;
   const totalItems = order.items.length;
@@ -170,7 +188,7 @@ export const KopkarOrderQueueCard: React.FC<KopkarOrderQueueCardProps> = ({
               </div>
             </div>
 
-            {canCashierAct && order.status === 'MENUNGGU_CHECKLIST' && (
+            {canCashierAct && order.status === 'MENUNGGU_CHECKLIST' && order.orderKind !== 'PO' && (
               <button
                 type="button"
                 onClick={() => onOpenSubstitution(order.id, it)}
@@ -207,13 +225,6 @@ export const KopkarOrderQueueCard: React.FC<KopkarOrderQueueCardProps> = ({
                 <Check className="w-3.5 h-3.5" />
                 <span>Sanggup</span>
               </button>
-            )}
-
-            {order.orderKind === 'PO' && order.supplierPoStatus === 'CONFIRMED' && order.status === 'MENUNGGU_CHECKLIST' && (
-              <span className="text-[11.5px] font-semibold text-[#15803D] inline-flex items-center gap-1">
-                <Check className="w-3.5 h-3.5" />
-                <span>Disanggupi</span>
-              </span>
             )}
 
             {canCashierAct && order.orderKind === 'PO' && order.supplierPoStatus === 'PENDING' && (
@@ -263,24 +274,17 @@ export const KopkarOrderQueueCard: React.FC<KopkarOrderQueueCardProps> = ({
             Rp {order.totalAmount.toLocaleString('id-ID')}
           </span>
           <span className="text-[11px] text-[#7A867E]">
-            · {order.orderKind === 'PO' ? 'Cut-off 15:00 WIB' : PAYMENT_LABELS[order.paymentMethod]}
+            · {PAYMENT_LABELS[order.paymentMethod]}
           </span>
+          {order.status !== 'SELESAI' && (
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#FEF3C7] text-[#B45309] text-[10.5px] font-medium tabular-nums">
+              <Clock className="w-3 h-3" />
+              <span>Bayar dalam {formatCountdown(secondsLeft)}</span>
+            </span>
+          )}
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
-          {canCashierAct && order.orderKind === 'PO' && onTogglePoSegregated && (
-            <button
-              type="button"
-              onClick={() => onTogglePoSegregated(order.id)}
-              className={`px-2.5 py-1.5 rounded-xl border text-[11px] font-medium cursor-pointer ${
-                order.poSegregated
-                  ? 'bg-[#EAF4EE] border-[#B7DFC7] text-[#165239]'
-                  : 'bg-white border-[#EAE4D3] text-[#526058] hover:bg-[#FAF7EE]'
-              }`}
-            >
-              {order.poSegregated ? 'Rak PO ✓' : 'Rak PO'}
-            </button>
-          )}
           {canCashierAct && order.orderKind === 'PO' && (
             <a
               href={waHref}

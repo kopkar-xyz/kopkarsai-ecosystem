@@ -85,7 +85,7 @@ export const OrdersMonthlyRecapCard: React.FC<OrdersMonthlyRecapCardProps> = ({
 
       <div className="pt-1 flex items-start gap-1.5 text-[11px] text-[#7A716B] leading-relaxed">
         <Info className="w-3.5 h-3.5 text-[#8C827A] shrink-0 mt-0.5" />
-        <span>Seluruh transaksi Marketplace menggunakan QRIS (tanpa potong gaji).</span>
+        <span>Seluruh transaksi Marketplace menggunakan QRIS KOPKARSAI.</span>
       </div>
     </div>
   );

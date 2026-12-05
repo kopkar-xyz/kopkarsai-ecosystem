@@ -1,5 +1,5 @@
 import React from 'react';
-import { Tag, ShoppingBag, HelpCircle } from 'lucide-react';
+import { Tag, ShoppingCart, HelpCircle } from 'lucide-react';
 import { CategoryIcons } from '../../data/categories';
 import { RoutePath } from '../../app/router';
 
@@ -77,7 +77,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
           }`}
         >
           <div className="relative">
-            <ShoppingBag className="w-5 h-5" />
+            <ShoppingCart className="w-5 h-5" />
             {cartCount > 0 && (
               <span className="absolute -top-1 -right-1.5 min-w-[15px] h-[15px] px-0.5 bg-[#83273B] text-white text-[8px] font-bold rounded-full flex items-center justify-center">
                 {cartCount}

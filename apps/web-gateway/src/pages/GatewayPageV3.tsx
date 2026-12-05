@@ -1,6 +1,6 @@
-﻿import React, { useLayoutEffect, useRef } from 'react';
+import React, { useLayoutEffect, useRef } from 'react';
 import gsap from 'gsap';
-import { Clock, Home, Store } from 'lucide-react';
+import { Home, Store } from 'lucide-react';
 import { BrandLogo } from '../components/brand/BrandLogo';
 import { gatewayServices } from '../config/services';
 import { GatewayV3Slider } from '../components/v3/GatewayV3Slider';
@@ -133,15 +133,6 @@ export const GatewayPageV3: React.FC = () => {
                   <Store className="w-4 h-4" />
                   <span>Buka Web Marketplace</span>
                 </a>
-
-                <button
-                  type="button"
-                  disabled
-                  className="v3-anim-btn w-full h-10 sm:h-11 rounded-xl bg-[#F4F4F3] border border-[#E5E7EB] text-[#9CA3AF] text-[13px] font-medium inline-flex items-center justify-center gap-2 cursor-not-allowed"
-                >
-                  <Clock className="w-4 h-4" />
-                  <span>Coming Soon</span>
-                </button>
               </div>
 
               <div className="flex items-center justify-center gap-3 text-[11px] sm:text-[12px] text-[#6B7280] pt-0.5 sm:pt-1">
@@ -150,7 +141,7 @@ export const GatewayPageV3: React.FC = () => {
                   onClick={() => navigate('/login')}
                   className="hover:text-[#111814] font-medium cursor-pointer transition-colors"
                 >
-                  Login SSO
+                  LOGIN
                 </button>
                 <span className="text-[#D1D5DB]">•</span>
                 <button

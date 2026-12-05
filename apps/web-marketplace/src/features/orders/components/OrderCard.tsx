@@ -1,6 +1,14 @@
-import React from 'react';
-import { Clock, QrCode, MapPin, AlertTriangle, Star } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Clock, FileText, MapPin, AlertTriangle, Star } from 'lucide-react';
 import { Order, OrderStatus } from '../../../types/order';
+
+function formatCountdown(secondsLeft: number): string {
+  const s = Math.max(0, secondsLeft);
+  const hrs = Math.floor(s / 3600);
+  const mins = Math.floor((s % 3600) / 60);
+  const secs = s % 60;
+  return [hrs, mins, secs].map((n) => String(n).padStart(2, '0')).join(':');
+}
 
 interface OrderCardProps {
   order: Order;
@@ -40,6 +48,19 @@ const STATUS_PILL: Record<OrderStatus, { label: string; bg: string; text: string
 export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewReceipt, onReorder, onReportDefect, onWriteReview }) => {
   const statusCfg = STATUS_PILL[order.status];
   const formatPrice = (val: number) => 'Rp ' + val.toLocaleString('id-ID');
+  const isPoOrder = order.items.some((it) => it.deliveryType === 'PO_H1');
+  const isPaid = order.paymentStatus ? order.paymentStatus === 'PAID' : order.status !== 'MENUNGGU_CHECKLIST' || Boolean(order.proofImage);
+  const [secondsLeft, setSecondsLeft] = useState<number>(() =>
+    isPoOrder ? 24 * 3600 - 180 : 2 * 3600 - 210
+  );
+
+  useEffect(() => {
+    if (isPaid || order.status === 'SELESAI' || order.status === 'DIBATALKAN') return;
+    const timer = window.setInterval(() => {
+      setSecondsLeft((prev) => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [isPaid, order.status]);
 
   return (
     <article className="bg-[#FFFDF9] border border-[#EAE3D5] rounded-2xl overflow-hidden shadow-2xs mb-4 select-none">
@@ -69,6 +90,19 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewReceipt, onRe
           <span className="flex items-center gap-1.5">
             <MapPin className="w-3.5 h-3.5 text-[#8C827A]" />
             <span>{order.deliveryLocationNote || 'Counter Lantai 2'}</span>
+          </span>
+          {!isPaid && order.status !== 'SELESAI' && order.status !== 'DIBATALKAN' && (
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#FEF3C7] text-[#B45309] text-[11px] font-medium tabular-nums">
+              <Clock className="w-3 h-3" />
+              <span>Bayar dalam {formatCountdown(secondsLeft)}</span>
+            </span>
+          )}
+          <span
+            className={`px-2 py-0.5 rounded-md text-[10.5px] font-medium ${
+              isPaid ? 'bg-[#EAF4EE] text-[#15803D]' : 'bg-[#FEF2F2] text-[#B91C1C]'
+            }`}
+          >
+            {isPaid ? 'Sudah Dibayar' : 'Belum Dibayar'}
           </span>
         </div>
       </div>
@@ -152,8 +186,8 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewReceipt, onRe
             onClick={() => onViewReceipt(order)}
             className="flex items-center gap-1.5 px-4 py-2 rounded-xl border border-[#83273B] text-[#83273B] bg-white hover:bg-[#FAF6F0] text-xs font-semibold active:scale-95 transition-all cursor-pointer shadow-2xs"
           >
-            <QrCode className="w-3.5 h-3.5" />
-            <span>E-Nota & QR</span>
+            <FileText className="w-3.5 h-3.5" />
+            <span>Bukti Pesanan</span>
           </button>
         </div>
       </div>

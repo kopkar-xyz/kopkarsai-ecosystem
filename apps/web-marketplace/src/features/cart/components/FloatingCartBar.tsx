@@ -1,5 +1,5 @@
 import React from 'react';
-import { ShoppingBag, ChevronRight } from 'lucide-react';
+import { ShoppingCart, ChevronRight } from 'lucide-react';
 import { formatRupiah } from '../../../lib/utils';
 
 interface FloatingCartBarProps {
@@ -23,7 +23,7 @@ export const FloatingCartBar: React.FC<FloatingCartBarProps> = ({
       >
         <div className="flex items-center gap-3">
           <div className="relative p-2 bg-white/20 rounded-xl">
-            <ShoppingBag className="w-5 h-5" />
+            <ShoppingCart className="w-5 h-5" />
             <span className="absolute -top-1 -right-1 bg-[#E5A812] text-[#1A1615] font-extrabold text-[10px] w-4 h-4 rounded-full flex items-center justify-center">
               {totalCount}
             </span>

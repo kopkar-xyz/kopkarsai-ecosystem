@@ -68,8 +68,34 @@ export const SupplierMonitoringView: React.FC = () => {
   const displayedRecords = activeTab === 'defect' ? defectRecords : inactivityRecords;
   const activeRecord = records.find((r) => r.id === selectedId) ?? displayedRecords[0] ?? records[0];
 
+  const blacklistSupplier = (supplierName: string) => {
+    try {
+      const key = 'kopkar_blacklisted_suppliers_v1';
+      const raw = localStorage.getItem(key);
+      const list = raw ? (JSON.parse(raw) as string[]) : [];
+      if (!list.some((s) => s.toLowerCase() === supplierName.toLowerCase())) {
+        list.push(supplierName);
+        localStorage.setItem(key, JSON.stringify(list));
+      }
+    } catch {
+      // ignore storage error
+    }
+    const allCatalog = [...loadCustomCatalogProducts(), ...CATALOG_PRODUCTS];
+    allCatalog
+      .filter((p) => (p.supplier || '').toLowerCase() === supplierName.toLowerCase())
+      .forEach((p) => {
+        saveProductStatus(p.id, 'NONAKTIF');
+        saveProductSanctionBlock(p.id, {
+          type: 'BLACKLIST_SUPPLIER',
+          reason: `Supplier ${supplierName} masuk daftar blacklist`,
+          decidedAt: new Date().toLocaleDateString('id-ID'),
+        });
+      });
+  };
+
   const handleCreateRecord = (
     entityName: string,
+    productName: string,
     issue: string,
     severity: ComplianceRecord['severity']
   ) => {
@@ -79,20 +105,25 @@ export const SupplierMonitoringView: React.FC = () => {
       entityName,
       entityType: 'Mitra Supplier',
       departmentOrUnit: 'Gerai Koperasi',
+      productName,
+      defectType: issue,
       issue,
       severity,
-      slaScore: 85,
-      date: '24 Nov 2026',
+      slaScore: severity === 'Suspend' ? 40 : 85,
+      date: new Date().toLocaleDateString('id-ID'),
     };
     setRecords((prev) => [newRecord, ...prev]);
     setSelectedId(newRecord.id);
     setShowForm(false);
+    if (severity === 'Suspend') {
+      blacklistSupplier(entityName);
+    }
     logAdminChange({
       scope: 'suppliers',
       actorName: currentUser.name,
       actorRole: currentUser.roleLabel,
       action: 'Catat Temuan Mitra',
-      target: entityName,
+      target: `${entityName} · ${productName}`,
       detail: `${severity} — ${issue}`,
     });
   };
@@ -124,6 +155,9 @@ export const SupplierMonitoringView: React.FC = () => {
             : severity === 'Suspend'
               ? 'BLACKLIST_SUPPLIER'
               : 'BLACKLIST_PRODUK';
+        if (severity === 'Suspend') {
+          blacklistSupplier(target.entityName);
+        }
         affected.forEach((p) => {
           saveProductStatus(p.id, 'NONAKTIF');
           saveProductSanctionBlock(p.id, {
@@ -174,8 +208,14 @@ export const SupplierMonitoringView: React.FC = () => {
         onExportExcel={handleExportExcel}
       />
 
-      {/* 2. Formulir Temuan Baru (Toggleable, khusus Admin Toko) */}
-      {canEdit && showForm && <ComplianceRecordForm onSubmit={handleCreateRecord} />}
+      {/* 2. Modal Tambah Laporan & Sanksi (khusus Admin Toko) */}
+      {canEdit && (
+        <ComplianceRecordForm
+          isOpen={showForm}
+          onClose={() => setShowForm(false)}
+          onSubmit={handleCreateRecord}
+        />
+      )}
 
       {/* 3. Master-Detail Workspace: Daftar Tiket & Panel Sanksi */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">

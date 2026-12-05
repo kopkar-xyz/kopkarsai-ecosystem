@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ChevronDown, ChevronUp, X } from 'lucide-react';
+import { ChevronDown, ChevronUp, ShoppingCart, X } from 'lucide-react';
 import { FoodProduct } from '../../../types/food';
 import { loadProductReviews } from '../../../data/productReviews';
 
@@ -168,8 +168,8 @@ export const MenuDetailCard: React.FC<MenuDetailCardProps> = ({
           )}
         </div>
 
-        {/* Stepper + Order Button */}
-        <div className="flex gap-3 items-center">
+        {/* Stepper + Simpan ke Keranjang & Pesan Sekarang (ala Shopee) */}
+        <div className="flex flex-wrap gap-2 items-center">
           <div className="flex items-center border border-[#EAE3D5] bg-white rounded-xl overflow-hidden shadow-2xs h-11">
             <button
               type="button"
@@ -194,10 +194,21 @@ export const MenuDetailCard: React.FC<MenuDetailCardProps> = ({
             type="button"
             onClick={() => onOrder(product, qty)}
             disabled={isLoading}
-            className="flex-1 flex justify-between items-center px-4 h-11 rounded-xl bg-[#7A1C2E] hover:bg-[#601423] text-white font-semibold text-xs shadow-md cursor-pointer transition-all active:scale-[0.98] disabled:opacity-50"
+            title="Simpan ke Keranjang"
+            className="h-11 px-3.5 rounded-xl border border-[#7A1C2E] bg-[#FDF0F3] hover:bg-[#F9E0E6] text-[#7A1C2E] font-semibold text-xs inline-flex items-center gap-1.5 cursor-pointer transition-all active:scale-[0.98] disabled:opacity-50"
+          >
+            <ShoppingCart className="w-4 h-4" />
+            <span>+ Keranjang</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onOrder(product, qty)}
+            disabled={isLoading}
+            className="flex-1 min-w-[160px] flex justify-between items-center px-4 h-11 rounded-xl bg-[#7A1C2E] hover:bg-[#601423] text-white font-semibold text-xs shadow-md cursor-pointer transition-all active:scale-[0.98] disabled:opacity-50"
           >
             <span>
-              {orderSuccess ? 'Tersimpan di Keranjang' : (isLoading ? 'Memproses...' : 'Pesan sekarang')}
+              {orderSuccess ? 'Tersimpan' : (isLoading ? 'Memproses...' : 'Pesan sekarang')}
             </span>
             <span className="font-bold tabular-nums">
               {formatPrice(totalPrice)}

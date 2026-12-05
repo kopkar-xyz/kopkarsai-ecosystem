@@ -80,7 +80,7 @@ export const INITIAL_STORE_FAQS: StoreFaqItem[] = [
     id: 'faq-002',
     category: 'Pembayaran',
     question: 'Bagaimana cara membayar?',
-    answer: 'Transfer Rekening Mandiri Koperasi (unggah bukti bayar) atau QRIS Mandiri.',
+    answer: 'Seluruh pembayaran dilakukan melalui QRIS KOPKARSAI (unggah bukti bayar QRIS saat checkout).',
     targetRole: 'CUSTOMER',
   },
   {

@@ -1,4 +1,4 @@
-﻿import React, { useLayoutEffect, useRef } from 'react';
+import React, { useLayoutEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { LogIn, UserPlus } from 'lucide-react';
 import { BrandLogo } from '../components/brand/BrandLogo';
@@ -73,7 +73,7 @@ export const GatewayPageV2: React.FC = () => {
               className="h-9 px-3.5 rounded-xl bg-white/90 hover:bg-[#FDF0F3] border border-[#EAE3D5] text-[12.5px] font-medium text-[#1A1615] inline-flex items-center gap-1.5 cursor-pointer transition-colors"
             >
               <LogIn className="w-3.5 h-3.5 text-[#83273B]" />
-              <span>Login SSO</span>
+              <span>LOGIN</span>
             </button>
             <button
               type="button"

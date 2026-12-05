@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { AlertTriangle, ArrowUpRight, CheckCircle2, RotateCcw } from 'lucide-react';
 import type { StoStockItem } from '../data/stoData';
 import { formatCurrencyIDR } from '../../../lib/utils';
+import { TablePagination } from '../../../components/ui/TablePagination';
 
 interface StoLaporanMutasiTableProps {
   items: StoStockItem[];
@@ -53,6 +54,10 @@ export const StoLaporanMutasiTable: React.FC<StoLaporanMutasiTableProps> = ({
   onOpenProductDetail,
   onTriggerSto,
 }) => {
+  const [page, setPage] = useState(1);
+  const PAGE_SIZE = 8;
+  const pagedItems = items.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+
   const totals = items.reduce(
     (acc, it) => {
       const m = computeStoRowMetrics(it);
@@ -69,6 +74,7 @@ export const StoLaporanMutasiTable: React.FC<StoLaporanMutasiTableProps> = ({
   );
 
   return (
+    <div>
     <div className="overflow-x-auto">
       <table className="w-full text-left text-[12px]">
         <thead className="bg-[#FAF8F2] border-b border-[#EAE4D3] text-[11px] text-[#526058] whitespace-nowrap">
@@ -94,7 +100,7 @@ export const StoLaporanMutasiTable: React.FC<StoLaporanMutasiTableProps> = ({
               </td>
             </tr>
           ) : (
-            items.map((it, idx) => {
+            pagedItems.map((it, idx) => {
               const m = computeStoRowMetrics(it);
               const activeStatus = getItemStatus(it);
               const isActive = activeStatus === 'AKTIF';
@@ -102,7 +108,7 @@ export const StoLaporanMutasiTable: React.FC<StoLaporanMutasiTableProps> = ({
 
               return (
                 <tr key={it.productId} className="hover:bg-[#FAF8F2]/60 transition-colors">
-                  <td className="py-3 px-3 text-center text-[#7A867E] tabular-nums">{idx + 1}</td>
+                  <td className="py-3 px-3 text-center text-[#7A867E] tabular-nums">{(page - 1) * PAGE_SIZE + idx + 1}</td>
                   <td className="py-3 px-3 min-w-[210px]">
                     <div className="flex flex-wrap items-center gap-1.5">
                       <button
@@ -188,7 +194,7 @@ export const StoLaporanMutasiTable: React.FC<StoLaporanMutasiTableProps> = ({
                         <button
                           type="button"
                           onClick={() => onTriggerSto(it)}
-                          title="Catat STO Sore"
+                          title="Catat STO"
                           className="px-2 py-1 rounded-lg bg-[#FAF8F2] hover:bg-[#EAF4EE] border border-[#EAE4D3] text-[#165239] text-[11px] font-medium inline-flex items-center gap-1 cursor-pointer"
                         >
                           <RotateCcw className="w-3 h-3" />
@@ -232,6 +238,14 @@ export const StoLaporanMutasiTable: React.FC<StoLaporanMutasiTableProps> = ({
           </tfoot>
         )}
       </table>
+    </div>
+    <TablePagination
+      totalItems={items.length}
+      page={page}
+      pageSize={PAGE_SIZE}
+      onPageChange={setPage}
+      itemLabel="produk mutasi"
+    />
     </div>
   );
 };

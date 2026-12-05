@@ -83,11 +83,10 @@ export const SampleTestingScheduleView: React.FC = () => {
 
   const handleEvaluateSample = (decision: 'OK' | 'N-OK') => {
     if (!activeSample || isReadOnly) return;
+    if (decision === 'N-OK' && !noteInput.trim()) return;
     const note =
       noteInput.trim() ||
-      (decision === 'OK'
-        ? 'OK — Memenuhi standar mutu & margin KOPKARSAI.'
-        : 'N-OK — Perlu revisi kemasan, porsi, atau struktur harga.');
+      'OK — Memenuhi standar mutu & margin KOPKARSAI.';
     setSamples((prev) =>
       prev.map((s) =>
         s.id === activeSample.id
@@ -122,10 +121,6 @@ export const SampleTestingScheduleView: React.FC = () => {
         { header: 'Drop Fisik', value: (s) => s.dropDateLabel ?? s.submittedDate },
         { header: 'Uji Rasa', value: (s) => s.testDateLabel ?? 'Kamis, 26 Nov' },
         { header: 'Pengumuman', value: (s) => s.announcementDateLabel ?? 'Jumat, 27 Nov' },
-        { header: 'Rasa & Aroma', value: (s) => (s.checklist.rasa ? 'OK' : 'N-OK') },
-        { header: 'Kebersihan Kemasan', value: (s) => (s.checklist.kemasan ? 'OK' : 'N-OK') },
-        { header: 'Ketahanan Suhu', value: (s) => (s.checklist.suhu ? 'OK' : 'N-OK') },
-        { header: 'Akurasi Porsi', value: (s) => (s.checklist.porsi ? 'OK' : 'N-OK') },
         { header: 'Margin (%)', value: (s) => s.financialMarginPct ?? 20 },
         { header: 'Hasil Uji', value: (s) => s.status },
         { header: 'Catatan Tim Kurasi', value: (s) => s.inspectorNote ?? '-' },

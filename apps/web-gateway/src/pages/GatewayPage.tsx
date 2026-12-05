@@ -1,4 +1,4 @@
-﻿import React, { useRef } from 'react';
+import React, { useRef } from 'react';
 import { LogIn, UserPlus } from 'lucide-react';
 import { JapaneseBackgroundWaves } from '../components/decorations/JapaneseBackgroundWaves';
 import { SakuraPetalsOverlay } from '../components/sakura/SakuraPetalsOverlay';
@@ -79,7 +79,7 @@ const GatewayPageV1: React.FC = () => {
                 Akses Akun Anggota KOPKARSAI
               </p>
               <p className="text-[11px] sm:text-xs text-[#4A5D52]">
-                Masuk dengan NIK melalui Login SSO Terpadu atau ajukan keanggotaan baru secara mandiri.
+                Masuk dengan NIK melalui LOGIN atau ajukan keanggotaan baru secara mandiri.
               </p>
             </div>
             <div className="flex items-center gap-2 shrink-0">
@@ -89,7 +89,7 @@ const GatewayPageV1: React.FC = () => {
                 className="h-9 px-4 rounded-xl border border-emerald-200 bg-[#F0F8F3] hover:bg-[#E1F1E7] text-[#065C2B] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
               >
                 <LogIn className="w-3.5 h-3.5" />
-                <span>Login SSO</span>
+                <span>LOGIN</span>
               </button>
               <button
                 type="button"

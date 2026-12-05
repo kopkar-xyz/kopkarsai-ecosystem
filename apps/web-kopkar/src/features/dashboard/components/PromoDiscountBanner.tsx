@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from '../../../app/router';
+import { loadBannerSettings } from '../../settings/components/BannerManagerTab';
 import { LanternsArt } from './ads/LanternsArt';
 import { CoinsArt } from './ads/CoinsArt';
 import { BentoArt } from './ads/BentoArt';
@@ -13,6 +14,7 @@ export const PromoDiscountBanner: React.FC = () => {
   const [currentIdx, setCurrentIdx] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
   const { navigate } = useRouter();
+  const bannerCfg = loadBannerSettings();
 
   // Auto-play interval 5s
   useEffect(() => {
@@ -37,21 +39,30 @@ export const PromoDiscountBanner: React.FC = () => {
           style={{ transform: `translateX(-${currentIdx * 100}%)` }}
         >
           {/* Slide 1: Special Offer Toko Koperasi */}
-          <div className="slide s1">
-            <div className="txt">
+          <div className="slide s1 relative overflow-hidden">
+            {bannerCfg.dashboardImage && (
+              <img
+                src={bannerCfg.dashboardImage}
+                alt="Banner Promo KOPKARSAI"
+                className="absolute inset-0 w-full h-full object-cover opacity-25 pointer-events-none"
+              />
+            )}
+            <div className="txt relative z-10">
               <span className="badge">Limited time!</span>
-              <div className="t">Get Special Offer</div>
+              <div className="t">{bannerCfg.promoTitle}</div>
               <div className="big">
                 <small>Up to</small>
-                <strong>40%</strong>
+                <strong>{bannerCfg.discountPctText}</strong>
               </div>
-              <p className="fine">Semua Produk Toko Koperasi | T&amp;C Applied</p>
+              <p className="fine">
+                {bannerCfg.bundlingInfoText} · {bannerCfg.subText}
+              </p>
               <button
                 type="button"
-                onClick={() => navigate('/orders')}
+                onClick={() => navigate('/promos')}
                 className="btn"
               >
-                Claim
+                Lihat Promo
               </button>
             </div>
             <LanternsArt />

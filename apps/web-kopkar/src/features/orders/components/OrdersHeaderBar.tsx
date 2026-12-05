@@ -1,5 +1,5 @@
 import React from 'react';
-import { Download, QrCode, Volume2, VolumeX } from 'lucide-react';
+import { Download, Volume2, VolumeX } from 'lucide-react';
 
 interface OrdersHeaderBarProps {
   isAdmin: boolean;
@@ -11,7 +11,7 @@ interface OrdersHeaderBarProps {
   onToggleAudioEnabled?: () => void;
   onVolumeChange?: (vol: number) => void;
   onPlayAudio: () => void;
-  onOpenQr: () => void;
+  onOpenQr?: () => void;
   onExportCsv: () => void;
 }
 
@@ -23,7 +23,6 @@ export const OrdersHeaderBar: React.FC<OrdersHeaderBarProps> = ({
   audioEnabled = true,
   onToggleAudioEnabled,
   onPlayAudio,
-  onOpenQr,
   onExportCsv,
 }) => {
   return (
@@ -38,10 +37,10 @@ export const OrdersHeaderBar: React.FC<OrdersHeaderBarProps> = ({
         </h2>
         <p className="text-[12px] text-[#7A867E] mt-0.5">
           {isHead
-            ? 'Checklist item rak toko, verifikasi QR pengambilan, dan konfirmasi PO katering H-1.'
+            ? 'Checklist item rak toko, verifikasi bukti pesanan/struk, dan konfirmasi PO katering H-1.'
             : isSupplier
               ? 'Daftar pesanan PO khusus produk Anda. Koordinasi harga & konfirmasi tetap via WhatsApp.'
-              : 'Checklist item rak toko, verifikasi QR pengambilan, dan konfirmasi PO katering H-1.'}
+              : 'Checklist item rak toko, verifikasi bukti pesanan/struk, dan konfirmasi PO katering H-1.'}
         </p>
       </div>
 
@@ -72,15 +71,6 @@ export const OrdersHeaderBar: React.FC<OrdersHeaderBarProps> = ({
               <span className={audioPlayed ? 'text-[#165239] font-semibold' : ''}>
                 {audioPlayed ? 'いらっしゃいませ!' : 'Audio Alert'}
               </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={onOpenQr}
-              className="w-full sm:w-auto order-first sm:order-none justify-center h-9 px-4 rounded-xl bg-[#165239] hover:bg-[#11402c] text-white text-[12px] font-medium inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors"
-            >
-              <QrCode className="w-3.5 h-3.5 shrink-0" />
-              <span>Verifikasi / Scan QR</span>
             </button>
           </>
         )}

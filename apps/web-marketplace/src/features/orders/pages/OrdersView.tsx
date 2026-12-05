@@ -29,10 +29,13 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
 }) => {
   const [activeTab, setActiveTab] = useState<FilterTab>('ALL');
   const [paymentFilter, setPaymentFilter] = useState<PaymentFilter>('ALL');
+  const [paidFilter, setPaidFilter] = useState<'ALL' | 'PAID' | 'UNPAID'>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [onlyToday, setOnlyToday] = useState(false);
   const [dateFilter, setDateFilter] = useState<DateFilter>('ALL');
   const [sortBy, setSortBy] = useState<SortOrder>('NEWEST');
+  const [page, setPage] = useState(1);
+  const PAGE_SIZE = 5;
   const [openDropdown, setOpenDropdown] = useState<'none' | 'date' | 'sort'>('none');
   const [defectOrder, setDefectOrder] = useState<Order | null>(null);
   const [reviewOrder, setReviewOrder] = useState<Order | null>(null);
@@ -75,6 +78,9 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
       } else if (activeTab !== 'ALL' && ord.status !== activeTab) {
         return false;
       }
+      const isPaid = ord.paymentStatus ? ord.paymentStatus === 'PAID' : ord.status !== 'MENUNGGU_CHECKLIST' || Boolean(ord.proofImage);
+      if (paidFilter === 'PAID' && !isPaid) return false;
+      if (paidFilter === 'UNPAID' && isPaid) return false;
       if ((onlyToday || dateFilter === 'TODAY') && !ord.createdAt.includes('23 Nov 2026') && !ord.createdAt.includes('Hari Ini')) return false;
       if (dateFilter === 'YESTERDAY' && !ord.createdAt.includes('22 Nov 2026')) return false;
       if (searchQuery.trim()) {
@@ -95,6 +101,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
   const resetFilters = () => {
     setActiveTab('ALL');
     setPaymentFilter('ALL');
+    setPaidFilter('ALL');
     setOnlyToday(false);
     setDateFilter('ALL');
     setSearchQuery('');
@@ -152,26 +159,84 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
             onlyToday={onlyToday}
           />
 
-          <div className="flex items-center justify-between px-0.5 text-xs text-[#665E60]">
-            <p>
-              {filteredOrders.length} pesanan
-              {!isGaRole && paymentFilter !== 'ALL' && (
-                <span className="font-semibold text-[#83273B]"> (QRIS)</span>
-              )}
-              , total belanja <span className="font-semibold text-xs text-[#1A1615]">Rp {totalSum.toLocaleString('id-ID')}</span>
-            </p>
-            {(activeTab !== 'ALL' || (!isGaRole && paymentFilter !== 'ALL') || onlyToday || dateFilter !== 'ALL' || searchQuery) && (
+          <div className="flex flex-wrap items-center justify-between gap-2 px-0.5 text-xs text-[#665E60]">
+            <div className="flex flex-wrap items-center gap-2">
+              <p>
+                {filteredOrders.length} pesanan
+                {!isGaRole && paymentFilter !== 'ALL' && (
+                  <span className="font-semibold text-[#83273B]"> (QRIS)</span>
+                )}
+                , total belanja <span className="font-semibold text-xs text-[#1A1615]">Rp {totalSum.toLocaleString('id-ID')}</span>
+              </p>
+              <div className="inline-flex items-center gap-1 bg-white border border-[#EAE3D5] rounded-xl p-0.5">
+                {(
+                  [
+                    { id: 'ALL', label: 'Semua Bayar' },
+                    { id: 'PAID', label: 'Sudah Dibayar' },
+                    { id: 'UNPAID', label: 'Belum Dibayar' },
+                  ] as const
+                ).map((pf) => (
+                  <button
+                    key={pf.id}
+                    type="button"
+                    onClick={() => setPaidFilter(pf.id)}
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-medium cursor-pointer transition-colors ${
+                      paidFilter === pf.id
+                        ? 'bg-[#83273B] text-white'
+                        : 'text-[#665E60] hover:text-[#1A1615]'
+                    }`}
+                  >
+                    {pf.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            {(activeTab !== 'ALL' || paidFilter !== 'ALL' || (!isGaRole && paymentFilter !== 'ALL') || onlyToday || dateFilter !== 'ALL' || searchQuery) && (
               <button type="button" onClick={resetFilters} className="text-[#83273B] hover:underline cursor-pointer">Reset filter</button>
             )}
           </div>
 
           <div className="space-y-4">
-            {filteredOrders.map((order) => (
-              <OrderCard key={order.id} order={order} onViewReceipt={onViewReceipt} onReorder={onReorder} onReportDefect={setDefectOrder} onWriteReview={setReviewOrder} />
-            ))}
+            {filteredOrders
+              .slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
+              .map((order) => (
+                <OrderCard key={order.id} order={order} onViewReceipt={onViewReceipt} onReorder={onReorder} onReportDefect={setDefectOrder} onWriteReview={setReviewOrder} />
+              ))}
             {filteredOrders.length === 0 && (
               <div className="bg-white border border-[#EAE3D5] rounded-2xl p-12 text-center text-[#8C827A]">
                 <p className="text-sm font-medium">Tidak ada pesanan yang sesuai filter.</p>
+              </div>
+            )}
+            {filteredOrders.length > 0 && (
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 py-3 rounded-2xl bg-white border border-[#EAE3D5] text-xs text-[#665E60]">
+                <span className="tabular-nums">
+                  Menampilkan{' '}
+                  <strong className="text-[#1A1615]">
+                    {(page - 1) * PAGE_SIZE + 1}–{Math.min(filteredOrders.length, page * PAGE_SIZE)}
+                  </strong>{' '}
+                  dari <strong className="text-[#1A1615]">{filteredOrders.length}</strong> pesanan
+                </span>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    disabled={page <= 1}
+                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    className="px-3 py-1.5 rounded-lg border border-[#EAE3D5] bg-[#FAF6F0] disabled:opacity-45 cursor-pointer"
+                  >
+                    Sebelumnya
+                  </button>
+                  <span className="px-2 font-medium text-[#1A1615] tabular-nums">
+                    Hal {page} / {Math.max(1, Math.ceil(filteredOrders.length / PAGE_SIZE))}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={page >= Math.ceil(filteredOrders.length / PAGE_SIZE)}
+                    onClick={() => setPage((p) => p + 1)}
+                    className="px-3 py-1.5 rounded-lg border border-[#EAE3D5] bg-[#FAF6F0] disabled:opacity-45 cursor-pointer"
+                  >
+                    Berikutnya
+                  </button>
+                </div>
               </div>
             )}
           </div>

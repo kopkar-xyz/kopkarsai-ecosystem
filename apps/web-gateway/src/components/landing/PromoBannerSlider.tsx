@@ -16,22 +16,41 @@ interface PromoSlide {
   image: string;
 }
 
-const SLIDES: PromoSlide[] = [
-  {
-    id: 1,
-    badge: 'Promo Anggota',
-    discount: '13%',
-    titlePrefix: 'Diskon hingga ',
-    titleHighlight: '13%',
-    subtitleAccent: 'Belanja Hemat',
-    subtitleText: ' khusus Anggota KOPKARSAI',
-    tags: [
-      { icon: 'cart', label: 'Diskon Marketplace' },
-      { icon: 'gift', label: 'Promo Produk Pilihan' },
-      { icon: 'truck', label: 'Gratis Ongkir*' },
-    ],
-    image: bannerPavilion,
-  },
+const SLIDES: PromoSlide[] = (() => {
+  let customGatewayImg = '';
+  let customPct = '13%';
+  let customBundling = 'Tersedia Paket Bundling Hemat';
+  try {
+    const raw = localStorage.getItem('kopkar_banner_settings_v1');
+    if (raw) {
+      const parsed = JSON.parse(raw) as {
+        gatewayImage?: string;
+        discountPctText?: string;
+        bundlingInfoText?: string;
+      };
+      if (parsed.gatewayImage) customGatewayImg = parsed.gatewayImage;
+      if (parsed.discountPctText) customPct = parsed.discountPctText;
+      if (parsed.bundlingInfoText) customBundling = parsed.bundlingInfoText;
+    }
+  } catch {
+    // ignore storage error
+  }
+  return [
+    {
+      id: 1,
+      badge: 'Promo Anggota',
+      discount: customPct,
+      titlePrefix: 'Diskon hingga ',
+      titleHighlight: customPct,
+      subtitleAccent: 'Belanja Hemat',
+      subtitleText: ` · ${customBundling}`,
+      tags: [
+        { icon: 'cart', label: 'Diskon Marketplace' },
+        { icon: 'gift', label: 'Paket Bundling' },
+        { icon: 'truck', label: 'Ambil di KOPKARSAI' },
+      ],
+      image: customGatewayImg || bannerPavilion,
+    },
   {
     id: 2,
     badge: 'Katering H-1',
@@ -62,7 +81,8 @@ const SLIDES: PromoSlide[] = [
     ],
     image: bannerPavilion,
   },
-];
+  ];
+})();
 
 export const PromoBannerSlider: React.FC = () => {
   const [currentSlideIndex, setCurrentSlideIndex] = useState<number>(0);
